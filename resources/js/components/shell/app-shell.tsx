@@ -90,14 +90,27 @@ const headerLinkClass =
 const headerActiveClass =
     'text-rail-foreground after:absolute after:inset-x-3 after:-bottom-3 after:h-0.5 after:rounded-full after:bg-sidebar-primary';
 
+/**
+ * The collection grid, linked straight from the header since it's the page used most.
+ */
+const allCardsHref = toUrl(collection.index());
+
 function HeaderNav() {
     const activeHref = useActiveHref();
     const { approvalsWaiting } = usePage().props;
+    const onAllCards = activeHref === allCardsHref;
 
     return (
         <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
+            <Link
+                href={collection.index()}
+                prefetch
+                className={cn(headerLinkClass, onAllCards && headerActiveClass)}
+            >
+                All Cards
+            </Link>
             {headerNavGroups.map((group) => {
-                const active = isGroupActive(group, activeHref);
+                const active = !onAllCards && isGroupActive(group, activeHref);
 
                 if (group.items.length === 1) {
                     const [item] = group.items;
