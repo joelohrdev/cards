@@ -24,7 +24,7 @@ class ExistingNames
      *
      * @var list<string>
      */
-    private const array SET_NAME_FILLER = ['base', 'baseset', 'basecards', 'baseball', 'basketball', 'football', 'hockey', 'soccer'];
+    public const array SET_NAME_FILLER = ['base', 'baseset', 'basecards', 'baseball', 'basketball', 'football', 'hockey', 'soccer'];
 
     /**
      * Name-like fields: [table, column, sport column or null].

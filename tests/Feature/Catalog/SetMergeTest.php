@@ -83,3 +83,40 @@ test('a set can’t be folded into itself', function () {
 
     expect(CardSet::query()->find($this->allStar->id))->not->toBeNull();
 });
+
+test('the merge command finds sets by their full name and only merges with --apply', function () {
+    $killebrew = Card::factory()->for($this->allStar)->create(['number' => '361']);
+    CollectionItem::factory()->for($killebrew)->create();
+
+    $this->artisan('cards:merge-set', ['from' => '1968 Topps The Sporting News All-Star Selection', 'into' => '1968 Topps'])
+        ->expectsOutputToContain('1 cards, 1 copies')
+        ->assertSuccessful();
+
+    expect($killebrew->refresh()->card_set_id)->toBe($this->allStar->id);
+
+    $this->artisan('cards:merge-set', ['from' => '1968 Topps The Sporting News All-Star Selection', 'into' => '1968 Topps', '--apply' => true])
+        ->assertSuccessful();
+
+    expect($killebrew->refresh()->card_set_id)->toBe($this->main->id)
+        ->and(CardSet::query()->find($this->allStar->id))->toBeNull();
+});
+
+test('the merge command finds a main set by a name with "Base" or the sport in it', function () {
+    $baseball = CardSet::factory()->for($this->main->manufacturer)->create(['year' => 1968, 'name' => 'Baseball', 'sport' => 'baseball']);
+
+    $this->artisan('cards:merge-set', ['from' => '1968 Topps Baseball', 'into' => '1968 Topps Base', '--apply' => true])
+        ->assertSuccessful();
+
+    expect(CardSet::query()->find($baseball->id))->toBeNull()
+        ->and(CardSet::query()->find($this->main->id))->not->toBeNull();
+});
+
+test('the merge command asks for an ID when a name fits several sets', function () {
+    CardSet::factory()->for($this->main->manufacturer)->create(['year' => 1968, 'name' => '', 'sport' => 'football']);
+
+    $this->artisan('cards:merge-set', ['from' => '1968 Topps The Sporting News All-Star Selection', 'into' => '1968 Topps', '--apply' => true])
+        ->expectsOutputToContain('Use its ID instead')
+        ->assertFailed();
+
+    expect(CardSet::query()->find($this->allStar->id))->not->toBeNull();
+});

@@ -1,14 +1,17 @@
 <?php
 
+use App\Actions\Catalog\MergeCardSets;
 use App\Actions\Collection\CaptureValueSnapshot;
 use App\Actions\Collection\RecheckCardFromPhotos;
 use App\Enums\UserRole;
+use App\Models\CardSet;
 use App\Models\CollectionItem;
 use App\Models\EbayAccount;
 use App\Models\User;
 use App\Services\CardIdentification\CardIdentifier;
 use App\Services\Ebay\EbayException;
 use App\Services\Ebay\OrderSync;
+use App\Support\ExistingNames;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
@@ -114,3 +117,81 @@ Artisan::command('cards:recheck-photos {--apply : Move the copies; without it, o
 
     return 0;
 })->purpose('Read each copy\'s photos again with AI and move copies linked to the wrong checklist card');
+
+Artisan::command('cards:merge-set {from : The set to empty, by ID or full name as the site shows it} {into : The set to move its cards into} {--apply : Merge; without it, only show what would happen}', function (string $from, string $into, MergeCardSets $mergeCardSets) {
+    /**
+     * The one set an ID or full name ("1968 Topps", "1960 Topps Baseball") points to. An exact
+     * name wins; otherwise "Base" or the sport's name in a set name counts as no name, and the
+     * set with no name is the one meant.
+     */
+    $find = function (string $search): ?CardSet {
+        if (ctype_digit($search)) {
+            return CardSet::query()->with('manufacturer')->find((int) $search);
+        }
+
+        $sets = CardSet::query()->with('manufacturer')->get();
+        $exact = $sets->filter(fn (CardSet $set): bool => ExistingNames::key($set->full_name) === ExistingNames::key($search));
+        $mainSetKey = fn (CardSet $set): string => ExistingNames::key(implode(' ', [$set->season ?? $set->year, $set->manufacturer?->name, ExistingNames::setNameWithoutFiller($set->name)]));
+        $searchKey = ExistingNames::key($search);
+
+        foreach (ExistingNames::SET_NAME_FILLER as $filler) {
+            if (str_ends_with($searchKey, $filler) && $searchKey !== $filler) {
+                $searchKey = substr($searchKey, 0, -strlen($filler));
+
+                break;
+            }
+        }
+
+        $matches = $exact->isNotEmpty() ? $exact : $sets->filter(fn (CardSet $set): bool => $mainSetKey($set) === $searchKey);
+        $unnamed = $matches->filter(fn (CardSet $set): bool => $set->name === '');
+
+        // Of "1968 Topps" and "1968 Topps Baseball", a loose "1968 Topps Base" means the plain one.
+        if ($exact->isEmpty() && $matches->count() > 1 && $unnamed->count() === 1) {
+            $matches = $unnamed;
+        }
+
+        if ($matches->count() > 1) {
+            $this->error("More than one set is called “{$search}”. Use its ID instead:");
+            $matches->each(fn (CardSet $set) => $this->line("  {$set->id}: {$set->full_name} ({$set->sport->value}, {$set->cards()->count()} cards)"));
+
+            return null;
+        }
+
+        if ($matches->isEmpty()) {
+            $this->error("No set is called “{$search}”.");
+        }
+
+        return $matches->first();
+    };
+
+    $fromSet = $find($from);
+    $intoSet = $find($into);
+
+    if ($fromSet === null || $intoSet === null) {
+        return 1;
+    }
+
+    if ($fromSet->is($intoSet)) {
+        $this->error('Those are the same set.');
+
+        return 1;
+    }
+
+    $cardCount = $fromSet->cards()->count();
+    $copyCount = CollectionItem::query()->whereIn('card_id', $fromSet->cards()->select('id'))->count();
+    $joining = $fromSet->cards()->whereIn('number', $intoSet->cards()->select('number'))->count();
+    $summary = "{$fromSet->full_name} (ID {$fromSet->id}) → {$intoSet->full_name} (ID {$intoSet->id}): {$cardCount} cards, {$copyCount} copies"
+        .($joining > 0 ? ", {$joining} joining a card already in {$intoSet->full_name}" : '');
+
+    if (! $this->option('apply')) {
+        $this->line("Would move {$summary}.");
+        $this->info('Run again with --apply to merge.');
+
+        return 0;
+    }
+
+    $mergeCardSets->handle($fromSet, $intoSet);
+    $this->info("Moved {$summary}. {$fromSet->full_name} is deleted.");
+
+    return 0;
+})->purpose('Move every card in one set into another set and delete the emptied set');
