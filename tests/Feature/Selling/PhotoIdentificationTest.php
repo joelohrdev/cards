@@ -202,6 +202,29 @@ test('a photo of a card not in the checklist picks the existing set it belongs t
         ->assertJsonPath('suggestion.manufacturer', 'Topps');
 });
 
+test('a card from a brand’s main set is put in it, whatever filler or subset the photo shows', function (?string $setName) {
+    Http::preventStrayRequests();
+    Http::fake(['api.anthropic.com/v1/messages' => Http::response(claudeReply(json_encode([
+        'sport' => 'baseball',
+        'year' => 1968,
+        'manufacturer' => 'Topps',
+        'set_name' => $setName,
+        'subset' => 'The Sporting News All-Star Selection',
+        'number' => '361',
+        'name' => 'Harmon Killebrew',
+        'confidence' => 'high',
+    ])))]);
+
+    $topps = CardSet::factory()->for(Manufacturer::factory()->state(['name' => 'Topps']))->create(['year' => 1968, 'name' => '', 'sport' => 'baseball']);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('identify.photo.store'), ['photo' => UploadedFile::fake()->image('card.jpg')], ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('suggestion.set.id', $topps->id)
+        ->assertJsonPath('suggestion.set_name', '')
+        ->assertJsonPath('suggestion.subset', 'The Sporting News All-Star Selection');
+})->with(['no set name' => [null], 'Base' => ['Base'], 'the sport' => ['Baseball']]);
+
 test('a set from another year or brand isn’t picked, but its spelling is used', function (array $read) {
     Http::preventStrayRequests();
     Http::fake(['api.anthropic.com/v1/messages' => Http::response(claudeReply(json_encode([

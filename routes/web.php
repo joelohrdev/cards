@@ -5,6 +5,7 @@ use App\Http\Controllers\Catalog\CardSetController;
 use App\Http\Controllers\Catalog\CatalogLookupController;
 use App\Http\Controllers\Catalog\ChecklistController;
 use App\Http\Controllers\Catalog\ParallelController;
+use App\Http\Controllers\Catalog\SetMergeController;
 use App\Http\Controllers\Catalog\SetOwnershipController;
 use App\Http\Controllers\Collection\BulkCollectionItemController;
 use App\Http\Controllers\Collection\CollectionItemController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('catalog/lookup/sets', [CatalogLookupController::class, 'sets'])->name('catalog.lookup.sets');
     Route::resource('sets', CardSetController::class)->except(['edit']);
     Route::post('sets/{set}/checklist', [ChecklistController::class, 'store'])->name('sets.checklist.store');
+    Route::post('sets/{set}/merge', [SetMergeController::class, 'store'])->name('sets.merge.store');
     Route::post('sets/{set}/owned', [SetOwnershipController::class, 'store'])->name('sets.owned.store');
     Route::post('sets/{set}/parallels', [ParallelController::class, 'store'])->name('sets.parallels.store');
     Route::delete('sets/{set}/parallels/{parallel}', [ParallelController::class, 'destroy'])->name('sets.parallels.destroy');

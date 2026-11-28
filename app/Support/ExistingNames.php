@@ -20,6 +20,13 @@ use Illuminate\Support\Str;
 class ExistingNames
 {
     /**
+     * Set names (as keys) that only mean "the brand's main set".
+     *
+     * @var list<string>
+     */
+    private const array SET_NAME_FILLER = ['base', 'baseset', 'basecards', 'baseball', 'basketball', 'football', 'hockey', 'soccer'];
+
+    /**
      * Name-like fields: [table, column, sport column or null].
      *
      * @var array<string, array{0: string, 1: string, 2: string|null}>
@@ -117,11 +124,12 @@ class ExistingNames
      */
     public function set(?string $name, ?int $year, ?string $manufacturer = null, ?string $sport = null): ?CardSet
     {
-        if ($name === null || blank($name) || $year === null) {
+        // A brand's main set may have no name ("1968 Topps"), so a brand alone is enough to find it.
+        if ($year === null || (self::setNameWithoutFiller($name) === null && blank($manufacturer))) {
             return null;
         }
 
-        $nameKey = self::key($name);
+        $nameKey = self::setKey($name);
         $manufacturerKey = blank($manufacturer) ? null : self::key((string) $manufacturer);
 
         $candidates = CardSet::query()
@@ -129,12 +137,31 @@ class ExistingNames
             ->where('year', $year)
             ->orderBy('id')
             ->get()
-            ->filter(fn (CardSet $set): bool => self::key($set->name) === $nameKey
+            ->filter(fn (CardSet $set): bool => self::setKey($set->name) === $nameKey
                 && ($manufacturerKey === null || $set->manufacturer === null || self::key($set->manufacturer->name) === $manufacturerKey)
                 && ($sport === null || $set->sport->value === $sport));
 
         return $candidates->first(fn (CardSet $set): bool => $manufacturerKey !== null && $set->manufacturer !== null)
             ?? $candidates->first();
+    }
+
+    /**
+     * A set name for comparing: "Base", "Base Set", the sport's name and no name at all are the
+     * same set, the brand's main set ("1960 Topps Baseball" is 1960 Topps).
+     */
+    private static function setKey(?string $name): string
+    {
+        return self::key((string) self::setNameWithoutFiller($name));
+    }
+
+    /**
+     * A set name with filler that only means "the main set" dropped. Null when nothing is left.
+     */
+    public static function setNameWithoutFiller(?string $name): ?string
+    {
+        $name = Str::squish((string) $name);
+
+        return $name === '' || in_array(self::key($name), self::SET_NAME_FILLER, true) ? null : $name;
     }
 
     /**

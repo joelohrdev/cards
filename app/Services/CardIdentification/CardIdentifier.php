@@ -19,7 +19,7 @@ use JsonException;
  * @see https://platform.claude.com/docs/en/build-with-claude/structured-outputs
  * @see https://platform.claude.com/docs/en/build-with-claude/vision
  *
- * @phpstan-type CardReading array{sport: string|null, year: int|null, manufacturer: string|null, set_name: string|null, number: string|null, name: string|null, team: string|null, parallel: string|null, serial_number: int|null, print_run: int|null, is_rookie: bool, is_autograph: bool, is_memorabilia: bool, is_graded: bool, grader: string|null, grade: string|null, cert_number: string|null, confidence: string}
+ * @phpstan-type CardReading array{sport: string|null, year: int|null, manufacturer: string|null, set_name: string|null, subset: string|null, number: string|null, name: string|null, team: string|null, parallel: string|null, serial_number: int|null, print_run: int|null, is_rookie: bool, is_autograph: bool, is_memorabilia: bool, is_graded: bool, grader: string|null, grade: string|null, cert_number: string|null, confidence: string}
  */
 class CardIdentifier
 {
@@ -46,6 +46,10 @@ class CardIdentifier
         - year: the set's year (for a season like 2023-24, the first year).
         - manufacturer: the company, e.g. "Topps", "Panini", "Upper Deck".
         - set_name: the product without year or manufacturer, e.g. "Chrome", "Prizm", "Series 1".
+          Use null for a manufacturer's main set of the year (1968 Topps, 1987 Fleer), never "Base"
+          or the sport's name. A subset printed inside that set (All-Star, League Leaders, World
+          Series, Rookie Stars, The Sporting News All-Star Selection) isn't a set: put it in subset.
+        - subset: the subset or insert name printed on the card, if any.
         - number: the card number as printed, without "#".
         - name: the player or subject named on the card.
         - parallel: the parallel or refractor name if it isn't the base card, e.g. "Silver", "Gold Refractor".
@@ -204,6 +208,7 @@ class CardIdentifier
             'year' => $integer('year', 1860, (int) now()->year + 1),
             'manufacturer' => $text('manufacturer'),
             'set_name' => $text('set_name'),
+            'subset' => $text('subset'),
             'number' => ($number = $text('number', 20)) === null ? null : ltrim($number, '#'),
             'name' => $text('name'),
             'team' => $text('team'),
@@ -239,6 +244,7 @@ class CardIdentifier
             'year' => $integer,
             'manufacturer' => $string,
             'set_name' => $string,
+            'subset' => $string,
             'number' => $string,
             'name' => $string,
             'team' => $string,

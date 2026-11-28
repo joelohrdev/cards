@@ -24,6 +24,8 @@ class SuggestionNames
         $suggestion['name'] = $this->existingNames->players($suggestion['name'], $suggestion['sport']);
         $suggestion['team'] = $this->existingNames->spelling('team', $suggestion['team'], $suggestion['sport']);
         $suggestion['manufacturer'] = $this->existingNames->spelling('manufacturer', $suggestion['manufacturer']);
+        $suggestion['subset'] = $this->existingNames->spelling('subset', $suggestion['subset']);
+        $suggestion['set_name'] = ExistingNames::setNameWithoutFiller($suggestion['set_name']);
         $set = $this->existingNames->set($suggestion['set_name'], $suggestion['year'], $suggestion['manufacturer'], $suggestion['sport']);
         $suggestion['set_name'] = $set->name ?? $this->existingNames->setName($suggestion['set_name'], $suggestion['manufacturer']);
 

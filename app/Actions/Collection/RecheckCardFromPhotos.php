@@ -146,6 +146,7 @@ class RecheckCardFromPhotos
             'number' => (string) $suggestion['number'],
             'name' => $suggestion['name'],
             'team' => $suggestion['team'],
+            'subset' => $suggestion['subset'],
             'is_rookie' => $suggestion['is_rookie'],
             'is_autograph' => $suggestion['is_autograph'],
             'is_memorabilia' => $suggestion['is_memorabilia'],

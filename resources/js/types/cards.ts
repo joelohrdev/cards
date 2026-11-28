@@ -130,6 +130,7 @@ export type PhotoSuggestion = {
     year: number | null;
     manufacturer: string | null;
     set_name: string | null;
+    subset: string | null;
     number: string | null;
     name: string | null;
     team: string | null;

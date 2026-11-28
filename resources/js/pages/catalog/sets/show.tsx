@@ -11,6 +11,7 @@ import {
 import { useMemo, useState } from 'react';
 import { CardFlags } from '@/components/cards/card-flags';
 import { ChecklistHelp } from '@/components/catalog/checklist-help';
+import { MergeSetDialog } from '@/components/catalog/merge-set-dialog';
 import { TagInput } from '@/components/collection/tag-input';
 import { Field, NativeSelect, Textarea } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
@@ -146,6 +147,7 @@ export default function SetShow({ set, cards: checklist, options }: Props) {
                         >
                             <Pencil /> Edit set
                         </Button>
+                        <MergeSetDialog set={set} />
                         <Button asChild variant="outline">
                             <Link
                                 href={collection.index({

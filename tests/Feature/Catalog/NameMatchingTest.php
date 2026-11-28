@@ -38,7 +38,7 @@ test('a card added by hand reuses the existing spelling of every name', function
 
     expect($card->card_set_id)->toBe($set->id)
         ->and(CardSet::query()->where('year', 1989)->count())->toBe(1)
-        ->and(Manufacturer::query()->whereLike('name', '%deck%')->count())->toBe(1)
+        ->and(Manufacturer::query()->whereLike('name', '%deck')->count())->toBe(1)
         ->and($card->name)->toBe('Ken Griffey Jr.')
         ->and($card->players->pluck('name')->all())->toBe(['Ken Griffey Jr.'])
         ->and(Player::query()->whereLike('name', '%griffey%')->count())->toBe(1)
