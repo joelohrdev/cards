@@ -51,6 +51,11 @@ type Props = {
     item: CollectionItem & { images: NonNullable<CollectionItem['images']> };
     parallels: ParallelSummary[];
     otherCopies: CollectionItem[];
+    playerCards: {
+        player: { id: number; name: string };
+        total: number;
+        items: CollectionItem[];
+    }[];
     comps: Comp[];
     sale: {
         id: number;
@@ -86,6 +91,7 @@ export default function CollectionShow({
     item,
     parallels,
     otherCopies,
+    playerCards,
     comps: compList,
     sale,
     listings,
@@ -538,6 +544,34 @@ export default function CollectionShow({
                     </div>
                 </section>
             )}
+
+            {playerCards.map(({ player, total, items }) => (
+                <section key={player.id} className="mt-10">
+                    <div className="mb-3 flex items-baseline justify-between gap-3">
+                        <h2 className="font-display text-2xl font-bold">
+                            More {player.name} cards ({total})
+                        </h2>
+                        {total > items.length && (
+                            <Link
+                                href={collection.index({
+                                    query: {
+                                        player: player.id,
+                                        status: ['all'],
+                                    },
+                                })}
+                                className="text-sm font-medium text-primary hover:underline"
+                            >
+                                See all {total}
+                            </Link>
+                        )}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 lg:grid-cols-5 xl:grid-cols-6">
+                        {items.map((copy) => (
+                            <CardTile key={copy.id} item={copy} />
+                        ))}
+                    </div>
+                </section>
+            ))}
 
             <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
                 <DialogContent>

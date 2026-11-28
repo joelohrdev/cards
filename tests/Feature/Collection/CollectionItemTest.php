@@ -7,6 +7,7 @@ use App\Models\Card;
 use App\Models\CardSet;
 use App\Models\CollectionItem;
 use App\Models\Parallel;
+use App\Models\Player;
 use App\Models\StorageLocation;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -253,6 +254,31 @@ test('a teammate can view, update and delete a card someone else added', functio
     $this->actingAs($teammate)->delete(route('collection.destroy', $item))->assertRedirect(route('collection.index'));
 
     expect($item->fresh())->toBeNull();
+});
+
+test('a card’s page lists the player’s other cards, oldest set first', function () {
+    $clemente = Player::factory()->create(['name' => 'Bob Clemente']);
+    $cardIn = fn (int $year, string $number): Card => tap(
+        Card::factory()->for(CardSet::factory()->state(['year' => $year]))->create(['number' => $number]),
+        fn (Card $card) => $card->players()->attach($clemente),
+    );
+
+    $card1965 = $cardIn(1965, '160');
+    $item = CollectionItem::factory()->for($card1965)->create();
+    CollectionItem::factory()->for($card1965)->create();
+    $copy1967 = CollectionItem::factory()->for($cardIn(1967, '400'))->create();
+    $copy1957 = CollectionItem::factory()->for($cardIn(1957, '76'))->create();
+    CollectionItem::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('collection.show', $item))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('otherCopies', 1)
+            ->has('playerCards', 1)
+            ->where('playerCards.0.player.name', 'Bob Clemente')
+            ->where('playerCards.0.total', 2)
+            ->where('playerCards.0.items.0.id', $copy1957->id)
+            ->where('playerCards.0.items.1.id', $copy1967->id));
 });
 
 test('the add form is shown, optionally pre-filled with a catalog card', function () {

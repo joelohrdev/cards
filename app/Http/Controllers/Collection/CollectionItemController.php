@@ -18,6 +18,7 @@ use App\Models\CollectionItem;
 use App\Models\EbayListing;
 use App\Models\GradingSubmission;
 use App\Models\ItemImage;
+use App\Models\Player;
 use App\Models\PriceComp;
 use App\Support\CollectionItemSearch;
 use App\Support\FormOptions;
@@ -31,6 +32,11 @@ use Inertia\Response;
 
 class CollectionItemController extends Controller
 {
+    /**
+     * How many of a player's other cards the card page shows before "See all".
+     */
+    private const int PLAYER_CARDS_SHOWN = 12;
+
     /**
      * Filters accepted by the collection browser.
      *
@@ -188,6 +194,27 @@ class CollectionItemController extends Controller
             ->get()
             ->map(fn (CollectionItem $copy): array => CollectionItemResource::make($copy)->resolve());
 
+        $playerCards = $item->card->players->map(function (Player $player) use ($item): array {
+            $cards = CollectionItem::query()
+                ->where('collection_items.card_id', '!=', $item->card_id)
+                ->whereHas('card.players', fn ($players) => $players->whereKey($player->id));
+
+            return [
+                'player' => ['id' => $player->id, 'name' => $player->name],
+                'total' => $cards->clone()->count(),
+                'items' => $cards
+                    ->select('collection_items.*')
+                    ->join('cards', 'cards.id', '=', 'collection_items.card_id')
+                    ->join('card_sets', 'card_sets.id', '=', 'cards.card_set_id')
+                    ->orderBy('card_sets.year')
+                    ->orderBy('cards.sort_order')
+                    ->with(CollectionItemResource::LIST_RELATIONS)
+                    ->limit(self::PLAYER_CARDS_SHOWN)
+                    ->get()
+                    ->map(fn (CollectionItem $copy): array => CollectionItemResource::make($copy)->resolve()),
+            ];
+        })->filter(fn (array $group): bool => $group['total'] > 0)->values();
+
         $comps = PriceComp::query()
             ->where('card_id', $item->card_id)
             ->with('parallel')
@@ -213,6 +240,7 @@ class CollectionItemController extends Controller
             'item' => CollectionItemResource::make($item)->resolve(),
             'parallels' => $item->card->cardSet->parallels->map->only(['id', 'name', 'print_run'])->values(),
             'otherCopies' => $otherCopies,
+            'playerCards' => $playerCards,
             'comps' => $comps,
             'sale' => $item->sale ? [
                 'id' => $item->sale->id,
