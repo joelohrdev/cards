@@ -15,28 +15,63 @@ export function CardArt({
     size?: 'sm' | 'md' | 'lg';
 }) {
     const hasParallel = item.parallel !== null;
+    const art = (
+        <div className="relative h-full w-full overflow-hidden rounded-[5%/3.6%] bg-card">
+            {item.image ? (
+                <img
+                    src={item.image}
+                    alt={`${item.card.name} card`}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                />
+            ) : (
+                <CardBack item={item} size={size} />
+            )}
+            {hasParallel && size !== 'sm' && (
+                <div
+                    aria-hidden
+                    className={cn(
+                        'refractor-shine pointer-events-none absolute inset-0',
+                        size === 'md' && 'refractor-shine-hover',
+                    )}
+                />
+            )}
+        </div>
+    );
+
+    if (!hasParallel) {
+        return (
+            <div
+                className={cn(
+                    'relative aspect-[5/7] w-full overflow-hidden rounded-[6%/4.3%] bg-border p-px',
+                    className,
+                )}
+            >
+                {art}
+            </div>
+        );
+    }
 
     return (
         <div
             className={cn(
-                'relative aspect-[5/7] w-full overflow-hidden rounded-[6%/4.3%]',
-                hasParallel
-                    ? 'refractor-edge p-[3px] refractor'
-                    : 'bg-border p-px',
+                'group/refractor relative isolate aspect-[5/7] w-full',
                 className,
             )}
         >
-            <div className="relative h-full w-full overflow-hidden rounded-[5%/3.6%] bg-card">
-                {item.image ? (
-                    <img
-                        src={item.image}
-                        alt={`${item.card.name} card`}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <CardBack item={item} size={size} />
+            {size === 'lg' && (
+                <div
+                    aria-hidden
+                    className="refractor-spin absolute -inset-1.5 -z-10 rounded-[7%/5%] opacity-60 blur-xl refractor"
+                />
+            )}
+            <div
+                className={cn(
+                    'refractor-spin h-full w-full overflow-hidden rounded-[6%/4.3%] refractor',
+                    { sm: 'p-[2px]', md: 'p-[4px]', lg: 'p-[7px]' }[size],
                 )}
+            >
+                {art}
             </div>
         </div>
     );

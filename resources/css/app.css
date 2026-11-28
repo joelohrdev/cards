@@ -198,15 +198,22 @@
     background-size: 1rem;
 }
 
-/* The refractor edge: a slow foil sheen reserved for parallels, the one decorative flourish in the app. */
+/*
+ * The refractor look, reserved for parallels and the one decorative flourish in the app: a
+ * rainbow foil edge that turns slowly (faster on hover), a soft glow of the same colors behind
+ * it, and a band of light sweeping across the card like a refractor tilted under a lamp.
+ */
 @utility refractor {
     background: conic-gradient(
         from var(--refractor-angle, 0deg),
-        #9be7ff,
-        #c9a7ff,
-        #ffd59b,
-        #a8ffcf,
-        #9be7ff
+        #00e1ff,
+        #3d7bff,
+        #a64dff,
+        #ff4fc8,
+        #ff9f43,
+        #ffe14d,
+        #3dffa2,
+        #00e1ff
     );
 }
 
@@ -222,12 +229,56 @@
     }
 }
 
-.refractor-edge:hover {
-    animation: refractor-spin 3s linear infinite;
+@keyframes refractor-sweep {
+    0%,
+    15% {
+        background-position: 130% 0;
+    }
+
+    65%,
+    100% {
+        background-position: -30% 0;
+    }
+}
+
+.refractor-spin {
+    animation: refractor-spin 7s linear infinite;
+}
+
+.group\/refractor:hover .refractor-spin {
+    animation-duration: 2s;
+}
+
+.refractor-shine {
+    background: linear-gradient(
+        110deg,
+        transparent 35%,
+        rgb(0 225 255 / 0.28) 42%,
+        rgb(255 255 255 / 0.6) 48%,
+        rgb(255 79 200 / 0.3) 54%,
+        rgb(255 225 77 / 0.25) 58%,
+        transparent 65%
+    );
+    background-size: 300% 100%;
+    background-position: 130% 0;
+    mix-blend-mode: screen;
+    animation: refractor-sweep 5s ease-in-out infinite;
+}
+
+.refractor-shine-hover {
+    animation-play-state: paused;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.group\/refractor:hover .refractor-shine-hover {
+    animation-play-state: running;
+    opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .refractor-edge:hover {
+    .refractor-spin,
+    .refractor-shine {
         animation: none;
     }
 }
