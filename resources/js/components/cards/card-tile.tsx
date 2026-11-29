@@ -12,13 +12,13 @@ import collection from '@/routes/collection';
 import type { CollectionItem } from '@/types';
 
 /**
- * Tilts for the copies fanned out behind a stacked tile, nearest first. The
- * cards in a stack are drawn smaller and pivot on their bottom-left corner,
- * so even the widest tilt stays inside the tile.
+ * Tilts for the copies behind a stacked tile, nearest first. They are drawn a
+ * touch smaller than the front card and turn on their centre, so only their
+ * corners peek out at the sides, within the tile's padding.
  */
 const FAN = [
-    'rotate-[2.5deg] group-hover:rotate-[4deg]',
-    'rotate-[5deg] group-hover:rotate-[7deg]',
+    'rotate-[4deg] group-hover:rotate-[5deg]',
+    '-rotate-[4deg] group-hover:-rotate-[5deg]',
 ];
 
 /**
@@ -48,14 +48,14 @@ export function CardTile({
 
     const body = (
         <>
-            <div className={cn('relative', stacked && 'aspect-[5/7]')}>
+            <div className="relative">
                 {behind
                     .map((copy, index) => (
                         <div
                             key={copy.id}
                             aria-hidden
                             className={cn(
-                                'absolute bottom-0 left-0 w-[88%] origin-bottom-left shadow-md brightness-90 transition-transform duration-300 ease-out',
+                                'absolute inset-0 scale-[0.96] shadow-md brightness-90 transition-transform duration-300 ease-out',
                                 FAN[index],
                             )}
                         >
@@ -63,12 +63,7 @@ export function CardTile({
                         </div>
                     ))
                     .reverse()}
-                <div
-                    className={cn(
-                        'relative',
-                        stacked && 'absolute bottom-0 left-0 w-[88%]',
-                    )}
-                >
+                <div className="relative">
                     <CardArt
                         item={item}
                         className={cn(stacked && 'shadow-lg')}
