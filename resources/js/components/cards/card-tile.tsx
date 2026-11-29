@@ -1,7 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { Check } from 'lucide-react';
+import { Check, Layers } from 'lucide-react';
+import { useState } from 'react';
 import { CardArt } from '@/components/cards/card-art';
 import { CardFlags } from '@/components/cards/card-flags';
+import { CopiesDialog } from '@/components/cards/copies-dialog';
+import { CopyGradeBadge } from '@/components/cards/copy-grade-badge';
 import { GradeBadge } from '@/components/cards/grade-badge';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -9,24 +12,69 @@ import collection from '@/routes/collection';
 import type { CollectionItem } from '@/types';
 
 /**
+ * Tilts for the copies fanned out behind a stacked tile, nearest first.
+ */
+const FAN = [
+    'rotate-[5deg] translate-x-[5%] group-hover:rotate-[9deg] group-hover:translate-x-[11%]',
+    '-rotate-[5deg] -translate-x-[5%] group-hover:-rotate-[9deg] group-hover:-translate-x-[11%]',
+];
+
+/**
  * A card in the collection grid. Selection mode turns the tile into a toggle.
+ *
+ * Given more than one copy of the card, the tile fans the others out behind
+ * the best-graded one and opens all of them side by side for grading.
  */
 export function CardTile({
     item,
+    copies,
     selected = false,
     selecting = false,
     onToggle,
 }: {
     item: CollectionItem;
+    copies?: CollectionItem[];
     selected?: boolean;
     selecting?: boolean;
     onToggle?: (item: CollectionItem, event: React.MouseEvent) => void;
 }) {
+    const [comparing, setComparing] = useState(false);
+    const stacked = !selecting && copies !== undefined && copies.length > 1;
+    const behind = stacked
+        ? copies.filter((copy) => copy.id !== item.id).slice(0, FAN.length)
+        : [];
+
     const body = (
         <>
             <div className="relative">
-                <CardArt item={item} />
+                {behind
+                    .map((copy, index) => (
+                        <div
+                            key={copy.id}
+                            aria-hidden
+                            className={cn(
+                                'absolute inset-0 origin-bottom shadow-md brightness-90 transition-transform duration-300 ease-out',
+                                FAN[index],
+                            )}
+                        >
+                            <CardArt item={copy} />
+                        </div>
+                    ))
+                    .reverse()}
+                <CardArt item={item} className={cn(stacked && 'shadow-lg')} />
                 <GradeBadge item={item} className="absolute top-2 left-2" />
+                {!selecting && !selected && (
+                    <CopyGradeBadge
+                        grade={item.copy_grade}
+                        className="absolute top-2 right-2"
+                    />
+                )}
+                {stacked && (
+                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
+                        <Layers className="size-3" />
+                        {copies.length} copies
+                    </span>
+                )}
                 {item.status !== 'owned' && (
                     <span className="absolute right-2 bottom-2 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
                         {item.status_label}
@@ -82,6 +130,26 @@ export function CardTile({
         'group block rounded-lg p-2 text-left transition-colors outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-ring',
         selected && 'bg-primary/10 ring-2 ring-primary hover:bg-primary/10',
     );
+
+    if (stacked) {
+        return (
+            <>
+                <button
+                    type="button"
+                    className={cn(tileClass, 'w-full')}
+                    onClick={() => setComparing(true)}
+                    aria-label={`${copies.length} copies of ${item.title}`}
+                >
+                    {body}
+                </button>
+                <CopiesDialog
+                    copies={copies}
+                    open={comparing}
+                    onOpenChange={setComparing}
+                />
+            </>
+        );
+    }
 
     if (selecting) {
         return (

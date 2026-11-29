@@ -21,6 +21,7 @@ import { NativeSelect } from '@/components/kit/field';
 import { Pagination } from '@/components/kit/pagination';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { groupCopies, copyGroupKey } from '@/lib/copies';
 import { compactMoney, money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import collection from '@/routes/collection';
@@ -366,15 +367,23 @@ export default function CollectionIndex({
                         />
                     ) : view === 'grid' ? (
                         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">
-                            {items.data.map((item) => (
-                                <CardTile
-                                    key={item.id}
-                                    item={item}
-                                    selecting={selecting}
-                                    selected={selected.includes(item.id)}
-                                    onToggle={toggle}
-                                />
-                            ))}
+                            {selecting
+                                ? items.data.map((item) => (
+                                      <CardTile
+                                          key={item.id}
+                                          item={item}
+                                          selecting
+                                          selected={selected.includes(item.id)}
+                                          onToggle={toggle}
+                                      />
+                                  ))
+                                : groupCopies(items.data).map((copies) => (
+                                      <CardTile
+                                          key={copyGroupKey(copies[0])}
+                                          item={copies[0]}
+                                          copies={copies}
+                                      />
+                                  ))}
                         </div>
                     ) : (
                         <CollectionTable

@@ -53,6 +53,7 @@ class CollectionItemResource extends JsonResource
             'sticker_code' => $this->sticker_code,
             'raw_condition' => $this->raw_condition?->value,
             'condition_label' => $this->conditionLabel(),
+            'copy_grade' => $this->copy_grade?->value,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'purchase_price' => $this->purchase_price,
@@ -73,6 +74,7 @@ class CollectionItemResource extends JsonResource
                 'color' => $tag->color,
             ])->values()),
             'image' => $this->whenLoaded('frontImage', fn () => $this->frontImage?->thumb_url),
+            'image_full' => $this->whenLoaded('frontImage', fn () => $this->frontImage?->url),
             'images' => $this->whenLoaded('images', fn () => $this->images->map(fn (ItemImage $image): array => [
                 'id' => $image->id,
                 'url' => $image->url,

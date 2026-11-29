@@ -6,6 +6,7 @@ use App\Enums\Sport;
 use App\Models\Card;
 use App\Models\CardSet;
 use App\Models\CollectionItem;
+use App\Models\Manufacturer;
 use App\Models\Parallel;
 use App\Models\Player;
 use App\Models\StorageLocation;
@@ -279,6 +280,30 @@ test('a card’s page lists the player’s other cards, oldest set first', funct
             ->where('playerCards.0.total', 2)
             ->where('playerCards.0.items.0.id', $copy1957->id)
             ->where('playerCards.0.items.1.id', $copy1967->id));
+});
+
+test('a player’s other cards count each card once, bringing every copy of it along', function () {
+    $ryan = Player::factory()->create(['name' => 'Nolan Ryan']);
+    $topps = Manufacturer::factory()->create();
+    $cardIn = fn (int $year): Card => tap(
+        Card::factory()->for(CardSet::factory()->for($topps)->state(['year' => $year]))->create(),
+        fn (Card $card) => $card->players()->attach($ryan),
+    );
+
+    $item = CollectionItem::factory()->for($cardIn(1973))->create();
+    $leaders = $cardIn(1979);
+    $leaderCopies = CollectionItem::factory()->for($leaders)->count(3)->create();
+    $cards = collect(range(1980, 1991))->map(fn (int $year) => CollectionItem::factory()->for($cardIn($year))->create());
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('collection.show', $item))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('playerCards.0.total', 15)
+            ->has('playerCards.0.items', 14)
+            ->where('playerCards.0.items', fn ($items) => collect($items)->pluck('id')->all() === [
+                ...$leaderCopies->pluck('id')->all(),
+                ...$cards->take(11)->pluck('id')->all(),
+            ]));
 });
 
 test('the add form is shown, optionally pre-filled with a catalog card', function () {

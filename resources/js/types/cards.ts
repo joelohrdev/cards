@@ -63,6 +63,11 @@ export type CardSummary = {
     parallels?: ParallelSummary[];
 };
 
+/**
+ * A letter given to one copy of a card against the other copies of it.
+ */
+export type CopyGrade = 'A' | 'B' | 'C' | 'D' | 'F';
+
 export type CollectionItem = {
     id: number;
     title: string;
@@ -77,6 +82,7 @@ export type CollectionItem = {
     sticker_code: string | null;
     raw_condition: string | null;
     condition_label: string | null;
+    copy_grade: CopyGrade | null;
     status: string;
     status_label: string;
     purchase_price: number | null;
@@ -89,6 +95,7 @@ export type CollectionItem = {
     notes: string | null;
     tags?: TagSummary[];
     image?: string | null;
+    image_full?: string | null;
     images?: { id: number; url: string; side: string }[];
     created_at: string;
 };

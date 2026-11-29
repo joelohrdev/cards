@@ -199,17 +199,38 @@ class CollectionItemController extends Controller
                 ->where('collection_items.card_id', '!=', $item->card_id)
                 ->whereHas('card.players', fn ($players) => $players->whereKey($player->id));
 
+            $total = $cards->clone()->count();
+
+            if ($total === 0) {
+                return ['player' => $player, 'total' => 0, 'items' => collect()];
+            }
+
+            // Copies of one card fill a single slot, so the limit counts distinct cards and every copy comes along.
+            $shownCards = $cards->clone()
+                ->join('cards', 'cards.id', '=', 'collection_items.card_id')
+                ->join('card_sets', 'card_sets.id', '=', 'cards.card_set_id')
+                ->groupBy('collection_items.card_id', 'collection_items.parallel_id')
+                ->orderByRaw('min(card_sets.year)')
+                ->orderByRaw('min(cards.sort_order)')
+                ->limit(self::PLAYER_CARDS_SHOWN)
+                ->toBase()
+                ->select('collection_items.card_id', 'collection_items.parallel_id')
+                ->get();
+
             return [
                 'player' => ['id' => $player->id, 'name' => $player->name],
-                'total' => $cards->clone()->count(),
+                'total' => $total,
                 'items' => $cards
                     ->select('collection_items.*')
                     ->join('cards', 'cards.id', '=', 'collection_items.card_id')
                     ->join('card_sets', 'card_sets.id', '=', 'cards.card_set_id')
+                    ->where(fn ($shown) => $shownCards->each(fn (object $card) => $shown->orWhere(fn ($copy) => $copy
+                        ->where('collection_items.card_id', $card->card_id)
+                        ->where('collection_items.parallel_id', $card->parallel_id))))
                     ->orderBy('card_sets.year')
                     ->orderBy('cards.sort_order')
+                    ->orderBy('collection_items.id')
                     ->with(CollectionItemResource::LIST_RELATIONS)
-                    ->limit(self::PLAYER_CARDS_SHOWN)
                     ->get()
                     ->map(fn (CollectionItem $copy): array => CollectionItemResource::make($copy)->resolve()),
             ];

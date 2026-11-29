@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CopyGrade;
 use App\Enums\Grader;
 use App\Enums\ItemStatus;
 use App\Enums\RawCondition;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $cert_number
  * @property string|null $sticker_code
  * @property RawCondition|null $raw_condition
+ * @property CopyGrade|null $copy_grade
  * @property ItemStatus $status
  * @property int|null $purchase_price
  * @property CarbonImmutable|null $purchase_date
@@ -49,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 #[Fillable([
     'card_id', 'parallel_id', 'serial_number', 'is_graded', 'grader', 'grade', 'cert_number', 'sticker_code',
-    'raw_condition', 'status', 'purchase_price', 'purchase_date', 'purchase_source',
+    'raw_condition', 'copy_grade', 'status', 'purchase_price', 'purchase_date', 'purchase_source',
     'estimated_value', 'value_updated_at', 'storage_location_id', 'storage_position', 'notes',
 ])]
 class CollectionItem extends Model
@@ -66,6 +68,7 @@ class CollectionItem extends Model
             'is_graded' => 'boolean',
             'grader' => Grader::class,
             'raw_condition' => RawCondition::class,
+            'copy_grade' => CopyGrade::class,
             'status' => ItemStatus::class,
             'purchase_price' => 'integer',
             'purchase_date' => 'date',

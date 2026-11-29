@@ -9,6 +9,7 @@ use App\Http\Controllers\Catalog\SetMergeController;
 use App\Http\Controllers\Catalog\SetOwnershipController;
 use App\Http\Controllers\Collection\BulkCollectionItemController;
 use App\Http\Controllers\Collection\CollectionItemController;
+use App\Http\Controllers\Collection\CopyGradeController;
 use App\Http\Controllers\Collection\ItemImageController;
 use App\Http\Controllers\Collection\PriceCompController;
 use App\Http\Controllers\Collection\QuickAddController;
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('collection/quick-add', [QuickAddController::class, 'store'])->name('collection.quick-add.store');
     Route::post('collection/bulk', BulkCollectionItemController::class)->name('collection.bulk');
     Route::resource('collection', CollectionItemController::class)->parameters(['collection' => 'item']);
+    Route::patch('collection/{item}/copy-grade', CopyGradeController::class)->name('collection.copy-grade');
     Route::post('collection/{item}/images', [ItemImageController::class, 'store'])->name('collection.images.store');
     Route::patch('collection/{item}/images/{image}', [ItemImageController::class, 'update'])->name('collection.images.update');
     Route::delete('collection/{item}/images/{image}', [ItemImageController::class, 'destroy'])->name('collection.images.destroy');

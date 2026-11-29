@@ -1,9 +1,17 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { Camera, ExternalLink, Pencil, Star, Trash2 } from 'lucide-react';
+import {
+    Camera,
+    ExternalLink,
+    Layers,
+    Pencil,
+    Star,
+    Trash2,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CardArt } from '@/components/cards/card-art';
 import { CardFlags } from '@/components/cards/card-flags';
 import { CardTile } from '@/components/cards/card-tile';
+import { CopiesDialog } from '@/components/cards/copies-dialog';
 import { ItemActions } from '@/components/collection/item-actions';
 import { GradingProgress } from '@/components/grading/grading-progress';
 import type { GradingProgressData } from '@/components/grading/grading-progress';
@@ -23,6 +31,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { copyGroupKey, groupCopies } from '@/lib/copies';
 import { money, shortDate } from '@/lib/format';
 import { shrinkPhoto } from '@/lib/shrink-photo';
 import { cn } from '@/lib/utils';
@@ -103,6 +112,7 @@ export default function CollectionShow({
         null;
     const [activeImage, setActiveImage] = useState(0);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [comparingCopies, setComparingCopies] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const image = item.images[activeImage] ?? null;
     const gain =
@@ -534,9 +544,23 @@ export default function CollectionShow({
 
             {otherCopies.length > 0 && (
                 <section className="mt-10">
-                    <h2 className="mb-3 font-display text-2xl font-bold">
-                        Your other copies ({otherCopies.length})
-                    </h2>
+                    <div className="mb-3 flex items-baseline justify-between gap-3">
+                        <h2 className="font-display text-2xl font-bold">
+                            Your other copies ({otherCopies.length})
+                        </h2>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setComparingCopies(true)}
+                        >
+                            <Layers /> Compare &amp; grade copies
+                        </Button>
+                    </div>
+                    <CopiesDialog
+                        copies={[item, ...otherCopies]}
+                        open={comparingCopies}
+                        onOpenChange={setComparingCopies}
+                    />
                     <div className="grid grid-cols-3 gap-2 lg:grid-cols-5 xl:grid-cols-6">
                         {otherCopies.map((copy) => (
                             <CardTile key={copy.id} item={copy} />
@@ -566,8 +590,12 @@ export default function CollectionShow({
                         )}
                     </div>
                     <div className="grid grid-cols-3 gap-2 lg:grid-cols-5 xl:grid-cols-6">
-                        {items.map((copy) => (
-                            <CardTile key={copy.id} item={copy} />
+                        {groupCopies(items).map((copies) => (
+                            <CardTile
+                                key={copyGroupKey(copies[0])}
+                                item={copies[0]}
+                                copies={copies}
+                            />
                         ))}
                     </div>
                 </section>
