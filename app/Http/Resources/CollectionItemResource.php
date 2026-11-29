@@ -79,6 +79,7 @@ class CollectionItemResource extends JsonResource
                 'id' => $image->id,
                 'url' => $image->url,
                 'side' => $image->side->value,
+                'is_cropped' => $image->isCropped(),
             ])->values()),
             'created_at' => $this->created_at->toIso8601String(),
         ];

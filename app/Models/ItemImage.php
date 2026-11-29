@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ImageSide;
+use Carbon\CarbonImmutable;
 use Database\Factories\ItemImageFactory;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\Appends;
@@ -18,12 +19,14 @@ use Illuminate\Support\Facades\Storage;
  * @property int $collection_item_id
  * @property string $path
  * @property string|null $thumb_path
+ * @property string|null $original_path The photo as uploaded, kept while $path holds a crop of it.
+ * @property CarbonImmutable|null $crop_checked_at When the photo was last cropped to its card, or found to have no card to crop to.
  * @property ImageSide $side
  * @property int $position
  * @property-read string $url
  * @property-read string $thumb_url
  */
-#[Fillable(['path', 'thumb_path', 'side', 'position'])]
+#[Fillable(['path', 'thumb_path', 'original_path', 'crop_checked_at', 'side', 'position'])]
 #[Appends(['url', 'thumb_url'])]
 class ItemImage extends Model
 {
@@ -46,6 +49,7 @@ class ItemImage extends Model
         return [
             'side' => ImageSide::class,
             'position' => 'integer',
+            'crop_checked_at' => 'datetime',
         ];
     }
 
@@ -82,6 +86,14 @@ class ItemImage extends Model
      */
     public function files(): array
     {
-        return array_values(array_filter([$this->path, $this->thumb_path]));
+        return array_values(array_filter([$this->path, $this->thumb_path, $this->original_path]));
+    }
+
+    /**
+     * Whether the photo shown is a crop of the uploaded one.
+     */
+    public function isCropped(): bool
+    {
+        return $this->original_path !== null;
     }
 }

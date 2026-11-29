@@ -96,7 +96,7 @@ export type CollectionItem = {
     tags?: TagSummary[];
     image?: string | null;
     image_full?: string | null;
-    images?: { id: number; url: string; side: string }[];
+    images?: { id: number; url: string; side: string; is_cropped: boolean }[];
     created_at: string;
 };
 

@@ -1,11 +1,14 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import {
     Camera,
+    Crop,
     ExternalLink,
     Layers,
+    LoaderCircle,
     Pencil,
     Star,
     Trash2,
+    Undo2,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CardArt } from '@/components/cards/card-art';
@@ -115,6 +118,22 @@ export default function CollectionShow({
     const [comparingCopies, setComparingCopies] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const image = item.images[activeImage] ?? null;
+    const [croppingImage, setCroppingImage] = useState<number | null>(null);
+
+    function toggleCrop(entry: (typeof item.images)[number]) {
+        const route = { item: item.id, image: entry.id };
+        const options = {
+            preserveScroll: true,
+            onStart: () => setCroppingImage(entry.id),
+            onFinish: () => setCroppingImage(null),
+        };
+
+        if (entry.is_cropped) {
+            router.delete(collection.images.crop.destroy.url(route), options);
+        } else {
+            router.post(collection.images.crop.store.url(route), {}, options);
+        }
+    }
     const gain =
         item.estimated_value !== null && item.purchase_price !== null
             ? item.estimated_value - item.purchase_price
@@ -245,6 +264,25 @@ export default function CollectionShow({
                                             <Star className="size-3" />
                                         </button>
                                     )}
+                                    <button
+                                        type="button"
+                                        title={
+                                            entry.is_cropped
+                                                ? 'Show the photo as uploaded'
+                                                : 'Crop to the card'
+                                        }
+                                        disabled={croppingImage !== null}
+                                        className="rounded-full bg-card p-1.5 shadow ring-1 ring-border disabled:opacity-60"
+                                        onClick={() => toggleCrop(entry)}
+                                    >
+                                        {croppingImage === entry.id ? (
+                                            <LoaderCircle className="size-3 animate-spin" />
+                                        ) : entry.is_cropped ? (
+                                            <Undo2 className="size-3" />
+                                        ) : (
+                                            <Crop className="size-3" />
+                                        )}
+                                    </button>
                                     <button
                                         type="button"
                                         title="Delete photo"

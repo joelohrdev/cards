@@ -3,8 +3,10 @@
 namespace App\Actions\Collection;
 
 use App\Enums\ImageSide;
+use App\Jobs\CropPhotoToCard;
 use App\Models\CollectionItem;
 use App\Models\ItemImage;
+use App\Services\CardIdentification\CardLocator;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -14,7 +16,8 @@ use Illuminate\Support\Str;
  *
  * Photos arrive already shrunk by the browser, but this still caps their size so
  * uploads from anywhere else stay reasonable. Anything GD cannot read is stored
- * as uploaded, without a thumbnail.
+ * as uploaded, without a thumbnail. When photo reading is set up, each photo is
+ * then cropped to its card in the background.
  */
 class StoreCardPhoto
 {
@@ -37,6 +40,8 @@ class StoreCardPhoto
         'CacheControl' => 'public, max-age=31536000, immutable',
     ];
 
+    public function __construct(private CardLocator $cardLocator) {}
+
     public function handle(CollectionItem $item, UploadedFile $file, ImageSide $side, int $position): ItemImage
     {
         $directory = 'cards/'.$item->user_id;
@@ -51,17 +56,59 @@ class StoreCardPhoto
             ]);
         }
 
-        $name = $directory.'/'.Str::random(40);
-
-        $disk->put($name.'.webp', $this->encode($source, self::MAX_EDGE, self::PHOTO_QUALITY), self::UPLOAD_OPTIONS);
-        $disk->put($name.'-thumb.webp', $this->encode($source, self::THUMB_EDGE, self::THUMB_QUALITY), self::UPLOAD_OPTIONS);
-
-        return $item->images()->create([
-            'path' => $name.'.webp',
-            'thumb_path' => $name.'-thumb.webp',
+        $image = $item->images()->create([
+            ...$this->putVersions($source, $directory),
             'side' => $side,
             'position' => $position,
         ]);
+
+        if ($this->cardLocator->isConfigured()) {
+            CropPhotoToCard::dispatch($image)->afterCommit();
+        }
+
+        return $image;
+    }
+
+    /**
+     * Save a photo and its grid thumbnail under new names in the directory.
+     *
+     * @return array{path: string, thumb_path: string}
+     */
+    public function putVersions(GdImage $photo, string $directory): array
+    {
+        $name = $directory.'/'.Str::random(40);
+
+        ItemImage::disk()->put($name.'.webp', self::encode($photo, self::MAX_EDGE, self::PHOTO_QUALITY), self::UPLOAD_OPTIONS);
+
+        return ['path' => $name.'.webp', 'thumb_path' => $this->putThumbnail($photo, $name)];
+    }
+
+    /**
+     * Save a grid thumbnail of a photo next to the given name, returning its path.
+     */
+    public function putThumbnail(GdImage $photo, string $name): string
+    {
+        $path = preg_replace('/\.webp$/', '', $name).'-thumb.webp';
+
+        ItemImage::disk()->put($path, self::encode($photo, self::THUMB_EDGE, self::THUMB_QUALITY), self::UPLOAD_OPTIONS);
+
+        return $path;
+    }
+
+    /**
+     * Read a stored photo back into a true-colour image, or null when GD cannot read it.
+     */
+    public static function decodeStored(string $contents): ?GdImage
+    {
+        $image = @imagecreatefromstring($contents);
+
+        if (! $image instanceof GdImage) {
+            return null;
+        }
+
+        imagepalettetotruecolor($image);
+
+        return $image;
     }
 
     /**
@@ -112,7 +159,7 @@ class StoreCardPhoto
     /**
      * Scale the image down to fit maxEdge (never up) and encode it as WebP.
      */
-    private function encode(GdImage $image, int $maxEdge, int $quality): string
+    public static function encode(GdImage $image, int $maxEdge, int $quality): string
     {
         $width = imagesx($image);
         $height = imagesy($image);

@@ -2,13 +2,17 @@
 
 use App\Actions\Catalog\MergeCardSets;
 use App\Actions\Collection\CaptureValueSnapshot;
+use App\Actions\Collection\CropCardPhoto;
 use App\Actions\Collection\RecheckCardFromPhotos;
 use App\Enums\UserRole;
 use App\Models\CardSet;
 use App\Models\CollectionItem;
 use App\Models\EbayAccount;
+use App\Models\ItemImage;
 use App\Models\User;
+use App\Services\CardIdentification\CardIdentificationFailed;
 use App\Services\CardIdentification\CardIdentifier;
+use App\Services\CardIdentification\CardLocator;
 use App\Services\Ebay\EbayException;
 use App\Services\Ebay\OrderSync;
 use App\Support\ExistingNames;
@@ -195,3 +199,57 @@ Artisan::command('cards:merge-set {from : The set to empty, by ID or full name a
 
     return 0;
 })->purpose('Move every card in one set into another set and delete the emptied set');
+
+Artisan::command('cards:crop-photos {--limit= : Stop after this many photos, to try it on a few first} {--image=* : Only these photo IDs} {--redo : Crop again photos already cropped or checked} {--from= : Start at this photo ID, to pick up a run that stopped}', function (CropCardPhoto $cropCardPhoto, CardLocator $cardLocator) {
+    if (! $cardLocator->isConfigured()) {
+        $this->error('Photo reading isn’t set up. Add ANTHROPIC_API_KEY to the .env file.');
+
+        return 1;
+    }
+
+    $imageIds = $this->option('image');
+    $fromId = $this->option('from');
+    $limit = $this->option('limit');
+    $photos = ItemImage::query()
+        ->when(! $this->option('redo'), fn ($images) => $images->whereNull('crop_checked_at'))
+        ->when($imageIds !== [], fn ($images) => $images->whereKey($imageIds))
+        ->when(is_numeric($fromId), fn ($images) => $images->where('id', '>=', (int) $fromId))
+        ->orderBy('id')
+        ->when(is_numeric($limit), fn ($images) => $images->limit((int) $limit));
+
+    $this->info('Cropping '.$photos->count().' photos to their cards.');
+    $counts = [];
+
+    $photos->get()->each(function (ItemImage $image) use ($cropCardPhoto, &$counts): void {
+        try {
+            $outcome = $cropCardPhoto->handle($image);
+        } catch (CardIdentificationFailed $exception) {
+            report($exception);
+            $outcome = 'failed';
+        }
+
+        $counts[$outcome] = ($counts[$outcome] ?? 0) + 1;
+
+        match ($outcome) {
+            'cropped' => $this->line("Photo {$image->id} (copy {$image->collection_item_id}): <info>cropped</info> {$image->url}"),
+            'no_card' => $this->line("Photo {$image->id} (copy {$image->collection_item_id}): no card found, left alone"),
+            'already_tight' => $this->line("Photo {$image->id} (copy {$image->collection_item_id}): already close to the card, left alone"),
+            'unreadable' => $this->warn("Photo {$image->id} (copy {$image->collection_item_id}): couldn’t open the photo, left alone"),
+            default => $this->warn("Photo {$image->id} (copy {$image->collection_item_id}): couldn’t reach Claude, left for the next run"),
+        };
+    });
+
+    $this->newLine();
+    $this->table(['Result', 'Photos'], collect([
+        'cropped' => 'Cropped',
+        'already_tight' => 'Already close to the card',
+        'no_card' => 'No card found',
+        'unreadable' => 'Couldn’t open',
+        'failed' => 'Couldn’t reach Claude',
+    ])->filter(fn (string $label, string $outcome): bool => isset($counts[$outcome]))
+        ->map(fn (string $label, string $outcome): array => [$label, $counts[$outcome]])
+        ->values()
+        ->all());
+
+    return 0;
+})->purpose('Crop card photos tight to the card with AI, keeping each uploaded photo to undo it');

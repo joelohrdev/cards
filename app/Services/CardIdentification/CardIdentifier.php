@@ -4,36 +4,19 @@ namespace App\Services\CardIdentification;
 
 use App\Enums\Grader;
 use App\Enums\Sport;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Http;
 use JsonException;
 
 /**
  * Asks Claude (Anthropic Messages API) what sports card is in a photo.
  *
- * Sends the image as a base64 content block and constrains the reply with structured outputs
- * (`output_config.format` of type `json_schema`), then validates and normalizes every field
+ * The reply is constrained to a JSON schema, but every field is validated and normalized
  * server-side anyway, since a refusal or truncated reply can still break the schema.
- *
- * @see https://platform.claude.com/docs/en/build-with-claude/structured-outputs
- * @see https://platform.claude.com/docs/en/build-with-claude/vision
  *
  * @phpstan-type CardReading array{sport: string|null, year: int|null, manufacturer: string|null, set_name: string|null, subset: string|null, number: string|null, name: string|null, team: string|null, parallel: string|null, serial_number: int|null, print_run: int|null, is_rookie: bool, is_autograph: bool, is_memorabilia: bool, is_graded: bool, grader: string|null, grade: string|null, cert_number: string|null, confidence: string}
  */
 class CardIdentifier
 {
-    private const string ENDPOINT = 'https://api.anthropic.com/v1/messages';
-
-    private const string API_VERSION = '2026-10-21';
-
-    /**
-     * Models that accept the server-side refusal fallback (`fallbacks: "default"`).
-     *
-     * @var list<string>
-     */
-    private const array FALLBACK_MODELS = ['claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5'];
-
     private const string PROMPT = <<<'TEXT'
         Identify the trading card in these photos for a collector's inventory. The first photo is
         the card's front; a second photo, when present, is the same card's back.
@@ -58,9 +41,11 @@ class CardIdentifier
         - confidence: how sure you are of the card's identity overall.
         TEXT;
 
+    public function __construct(private AnthropicMessages $messages) {}
+
     public function isConfigured(): bool
     {
-        return filled(config('services.anthropic.key'));
+        return $this->messages->isConfigured();
     }
 
     /**
@@ -72,78 +57,12 @@ class CardIdentifier
      */
     public function identify(UploadedFile $front, ?UploadedFile $back = null): array
     {
-        $model = (string) config('services.anthropic.model');
-        $useFallbacks = in_array($model, self::FALLBACK_MODELS, true);
+        $photos = array_map(
+            fn (UploadedFile $photo): array => AnthropicMessages::imageBlock((string) $photo->get(), $photo->getMimeType()),
+            array_filter([$front, $back]),
+        );
 
-        $body = [
-            'model' => $model,
-            'max_tokens' => 4096,
-            'output_config' => [
-                'effort' => 'low',
-                'format' => ['type' => 'json_schema', 'schema' => self::schema()],
-            ],
-            'messages' => [[
-                'role' => 'user',
-                'content' => [
-                    ...array_map(self::imageBlock(...), array_filter([$front, $back])),
-                    ['type' => 'text', 'text' => self::PROMPT],
-                ],
-            ]],
-        ];
-
-        if ($useFallbacks) {
-            $body['fallbacks'] = 'default';
-        }
-
-        try {
-            $response = Http::withHeaders(array_filter([
-                'x-api-key' => (string) config('services.anthropic.key'),
-                'anthropic-version' => self::API_VERSION,
-                'anthropic-beta' => $useFallbacks ? 'server-side-fallback-2026-07-01' : null,
-            ]))
-                ->acceptJson()
-                ->connectTimeout(5)
-                ->timeout(60)
-                ->post(self::ENDPOINT, $body);
-        } catch (ConnectionException $exception) {
-            throw new CardIdentificationFailed('Could not reach the Anthropic API.', previous: $exception);
-        }
-
-        if (! $response->successful()) {
-            throw new CardIdentificationFailed("Anthropic API responded with HTTP {$response->status()}: ".$response->json('error.message', ''));
-        }
-
-        $stopReason = $response->json('stop_reason');
-
-        if ($stopReason === 'refusal' || $stopReason === 'max_tokens') {
-            throw new CardIdentificationFailed("The model stopped early ({$stopReason}).");
-        }
-
-        $content = $response->json('content');
-
-        $text = collect(is_array($content) ? $content : [])
-            ->filter(fn (mixed $block): bool => is_array($block) && ($block['type'] ?? null) === 'text')
-            ->map(fn (array $block): string => (string) ($block['text'] ?? ''))
-            ->implode('');
-
-        return self::normalize($text);
-    }
-
-    /**
-     * A base64 image content block for one photo.
-     *
-     * @return array{type: string, source: array{type: string, media_type: string|null, data: string}}
-     */
-    private static function imageBlock(UploadedFile $photo): array
-    {
-        return [
-            'type' => 'image',
-            'source' => [
-                'type' => 'base64',
-                'media_type' => $photo->getMimeType(),
-                'data' => base64_encode((string) $photo->get()),
-            ],
-        ];
+        return self::normalize($this->messages->structured([...$photos, ['type' => 'text', 'text' => self::PROMPT]], self::schema()));
     }
 
     /**

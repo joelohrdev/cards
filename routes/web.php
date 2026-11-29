@@ -11,6 +11,7 @@ use App\Http\Controllers\Collection\BulkCollectionItemController;
 use App\Http\Controllers\Collection\CollectionItemController;
 use App\Http\Controllers\Collection\CopyGradeController;
 use App\Http\Controllers\Collection\ItemImageController;
+use App\Http\Controllers\Collection\ItemImageCropController;
 use App\Http\Controllers\Collection\PriceCompController;
 use App\Http\Controllers\Collection\QuickAddController;
 use App\Http\Controllers\Collection\QuickSearchController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('collection/{item}/images', [ItemImageController::class, 'store'])->name('collection.images.store');
     Route::patch('collection/{item}/images/{image}', [ItemImageController::class, 'update'])->name('collection.images.update');
     Route::delete('collection/{item}/images/{image}', [ItemImageController::class, 'destroy'])->name('collection.images.destroy');
+    Route::post('collection/{item}/images/{image}/crop', [ItemImageCropController::class, 'store'])->name('collection.images.crop.store');
+    Route::delete('collection/{item}/images/{image}/crop', [ItemImageCropController::class, 'destroy'])->name('collection.images.crop.destroy');
     Route::post('collection/{item}/comps', [PriceCompController::class, 'store'])->name('collection.comps.store');
     Route::post('collection/{item}/comps/apply', [PriceCompController::class, 'apply'])->name('collection.comps.apply');
     Route::delete('comps/{comp}', [PriceCompController::class, 'destroy'])->name('comps.destroy');
