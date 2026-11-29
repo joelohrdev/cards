@@ -12,11 +12,13 @@ import collection from '@/routes/collection';
 import type { CollectionItem } from '@/types';
 
 /**
- * Tilts for the copies fanned out behind a stacked tile, nearest first.
+ * Tilts for the copies fanned out behind a stacked tile, nearest first. The
+ * cards in a stack are drawn smaller and pivot on their bottom-left corner,
+ * so even the widest tilt stays inside the tile.
  */
 const FAN = [
-    'rotate-[5deg] translate-x-[5%] group-hover:rotate-[9deg] group-hover:translate-x-[11%]',
-    '-rotate-[5deg] -translate-x-[5%] group-hover:-rotate-[9deg] group-hover:-translate-x-[11%]',
+    'rotate-[2.5deg] group-hover:rotate-[4deg]',
+    'rotate-[5deg] group-hover:rotate-[7deg]',
 ];
 
 /**
@@ -46,14 +48,14 @@ export function CardTile({
 
     const body = (
         <>
-            <div className="relative">
+            <div className={cn('relative', stacked && 'aspect-[5/7]')}>
                 {behind
                     .map((copy, index) => (
                         <div
                             key={copy.id}
                             aria-hidden
                             className={cn(
-                                'absolute inset-0 origin-bottom shadow-md brightness-90 transition-transform duration-300 ease-out',
+                                'absolute bottom-0 left-0 w-[88%] origin-bottom-left shadow-md brightness-90 transition-transform duration-300 ease-out',
                                 FAN[index],
                             )}
                         >
@@ -61,39 +63,49 @@ export function CardTile({
                         </div>
                     ))
                     .reverse()}
-                <CardArt item={item} className={cn(stacked && 'shadow-lg')} />
-                <GradeBadge item={item} className="absolute top-2 left-2" />
-                {!selecting && !selected && (
-                    <CopyGradeBadge
-                        grade={item.copy_grade}
-                        className="absolute top-2 right-2"
+                <div
+                    className={cn(
+                        'relative',
+                        stacked && 'absolute bottom-0 left-0 w-[88%]',
+                    )}
+                >
+                    <CardArt
+                        item={item}
+                        className={cn(stacked && 'shadow-lg')}
                     />
-                )}
-                {stacked && (
-                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
-                        <Layers className="size-3" />
-                        {copies.length} copies
-                    </span>
-                )}
-                {item.status !== 'owned' && (
-                    <span className="absolute right-2 bottom-2 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
-                        {item.status_label}
-                    </span>
-                )}
-                {(selecting || selected) && (
-                    <span
-                        className={cn(
-                            'absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border-2 border-white shadow',
-                            selected
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-black/30',
-                        )}
-                    >
-                        {selected && (
-                            <Check className="size-3.5" strokeWidth={3} />
-                        )}
-                    </span>
-                )}
+                    <GradeBadge item={item} className="absolute top-2 left-2" />
+                    {!selecting && !selected && (
+                        <CopyGradeBadge
+                            grade={item.copy_grade}
+                            className="absolute top-2 right-2"
+                        />
+                    )}
+                    {stacked && (
+                        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
+                            <Layers className="size-3" />
+                            {copies.length} copies
+                        </span>
+                    )}
+                    {item.status !== 'owned' && (
+                        <span className="absolute right-2 bottom-2 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-[0.7rem] font-semibold text-background">
+                            {item.status_label}
+                        </span>
+                    )}
+                    {(selecting || selected) && (
+                        <span
+                            className={cn(
+                                'absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border-2 border-white shadow',
+                                selected
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-black/30',
+                            )}
+                        >
+                            {selected && (
+                                <Check className="size-3.5" strokeWidth={3} />
+                            )}
+                        </span>
+                    )}
+                </div>
             </div>
             <div className="mt-2 space-y-0.5 px-0.5">
                 <div className="flex items-start justify-between gap-2">
