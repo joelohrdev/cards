@@ -149,7 +149,10 @@ function HeaderNav() {
                                 )}
                             <ChevronDown className="size-3.5 opacity-60" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
+                        <DropdownMenuContent
+                            align="start"
+                            className="flex w-56 flex-col gap-0.5"
+                        >
                             {group.items.map((item) => (
                                 <DropdownMenuItem
                                     key={item.title}
