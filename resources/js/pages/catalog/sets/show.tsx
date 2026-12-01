@@ -13,10 +13,11 @@ import { CardFlags } from '@/components/cards/card-flags';
 import { ChecklistHelp } from '@/components/catalog/checklist-help';
 import { MergeSetDialog } from '@/components/catalog/merge-set-dialog';
 import { TagInput } from '@/components/collection/tag-input';
-import { Field, NativeSelect, Textarea } from '@/components/kit/field';
+import { Field, SelectField, Textarea } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -541,62 +542,42 @@ export default function SetShow({ set, cards: checklist, options }: Props) {
                         </p>
                         <label className="grid gap-1 text-xs text-rail-muted">
                             Parallel
-                            <NativeSelect
+                            <SelectField
                                 value={parallelId}
-                                onChange={(event) =>
-                                    setParallelId(event.target.value)
-                                }
-                                className="w-40 border-white/15 bg-rail-active text-rail-foreground"
-                            >
-                                <option value="">Base</option>
-                                {set.parallels.map((parallel) => (
-                                    <option
-                                        key={parallel.id}
-                                        value={parallel.id}
-                                    >
-                                        {parallel.name}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                onValueChange={setParallelId}
+                                className="w-40 border-white/15 bg-rail-active text-rail-foreground dark:bg-rail-active"
+                                options={[
+                                    { value: '', label: 'Base' },
+                                    ...set.parallels.map((parallel) => ({
+                                        value: String(parallel.id),
+                                        label: parallel.name,
+                                    })),
+                                ]}
+                            />
                         </label>
                         <label className="grid gap-1 text-xs text-rail-muted">
                             Condition
-                            <NativeSelect
+                            <SelectField
                                 value={condition}
-                                onChange={(event) =>
-                                    setCondition(event.target.value)
-                                }
-                                className="w-40 border-white/15 bg-rail-active text-rail-foreground"
-                            >
-                                {options.conditions.map((option) => (
-                                    <option
-                                        key={option.value}
-                                        value={option.value}
-                                    >
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                onValueChange={setCondition}
+                                className="w-40 border-white/15 bg-rail-active text-rail-foreground dark:bg-rail-active"
+                                options={options.conditions}
+                            />
                         </label>
                         <label className="grid gap-1 text-xs text-rail-muted">
                             Storage
-                            <NativeSelect
+                            <SelectField
                                 value={locationId}
-                                onChange={(event) =>
-                                    setLocationId(event.target.value)
-                                }
-                                className="w-44 border-white/15 bg-rail-active text-rail-foreground"
-                            >
-                                <option value="">Not placed</option>
-                                {options.locations.map((location) => (
-                                    <option
-                                        key={location.id}
-                                        value={location.id}
-                                    >
-                                        {location.path}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                onValueChange={setLocationId}
+                                className="w-44 border-white/15 bg-rail-active text-rail-foreground dark:bg-rail-active"
+                                options={[
+                                    { value: '', label: 'Not placed' },
+                                    ...options.locations.map((location) => ({
+                                        value: String(location.id),
+                                        label: location.path,
+                                    })),
+                                ]}
+                            />
                         </label>
                         <div className="grid min-w-48 flex-1 gap-1 text-xs text-rail-muted">
                             Tags
@@ -660,19 +641,11 @@ export default function SetShow({ set, cards: checklist, options }: Props) {
                                     />
                                 </Field>
                                 <Field label="Sport" error={errors.sport}>
-                                    <NativeSelect
+                                    <SelectField
                                         name="sport"
                                         defaultValue={set.sport}
-                                    >
-                                        {options.sports.map((sport) => (
-                                            <option
-                                                key={sport.value}
-                                                value={sport.value}
-                                            >
-                                                {sport.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={options.sports}
+                                    />
                                 </Field>
                                 <Field
                                     label="Set name (optional)"
@@ -843,13 +816,11 @@ export default function SetShow({ set, cards: checklist, options }: Props) {
                                                 key={key}
                                                 className="flex items-center gap-1.5 text-sm"
                                             >
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     name={key}
                                                     defaultChecked={
                                                         editingCard[key]
                                                     }
-                                                    className="size-4 accent-[var(--primary)]"
                                                 />
                                                 {label}
                                             </label>

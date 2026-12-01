@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Stat } from '@/components/kit/stat';
 import { Button } from '@/components/ui/button';
@@ -74,29 +74,24 @@ export default function InsuranceReport({
                 }
                 actions={
                     <>
-                        <NativeSelect
+                        <SelectField
                             value={status}
-                            onChange={(event) =>
+                            onValueChange={(value) =>
                                 router.get(
                                     exportsRoutes.insurance.url(),
                                     {
                                         status:
-                                            event.target.value === 'in-hand'
+                                            value === 'in-hand'
                                                 ? undefined
-                                                : event.target.value,
+                                                : value,
                                     },
                                     { preserveScroll: true },
                                 )
                             }
                             className="w-auto"
                             aria-label="Which cards to include"
-                        >
-                            {statuses.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
+                            options={statuses}
+                        />
                         <Button onClick={() => window.print()}>
                             <Printer /> Print or save as PDF
                         </Button>

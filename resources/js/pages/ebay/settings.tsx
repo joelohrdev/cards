@@ -1,6 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircle2, Circle, ExternalLink } from 'lucide-react';
-import { Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
@@ -332,20 +332,20 @@ function Policies({ account, policies, policiesError, sellerHubUrl }: Props) {
                             htmlFor={field.key}
                             error={form.errors[field.key]}
                         >
-                            <NativeSelect
+                            <SelectField
                                 id={field.key}
-                                value={form.data[field.key]}
-                                onChange={(event) =>
-                                    form.setData(field.key, event.target.value)
+                                value={form.data[field.key] ?? ''}
+                                onValueChange={(value) =>
+                                    form.setData(field.key, value)
                                 }
-                            >
-                                <option value="">Choose…</option>
-                                {field.options.map((option) => (
-                                    <option key={option.id} value={option.id}>
-                                        {option.name}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                options={[
+                                    { value: '', label: 'Choose…' },
+                                    ...field.options.map((option) => ({
+                                        value: option.id,
+                                        label: option.name,
+                                    })),
+                                ]}
+                            />
                         </Field>
                     ))}
                 </div>

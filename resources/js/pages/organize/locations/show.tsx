@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { CardTile } from '@/components/cards/card-tile';
 import { GradeBadge } from '@/components/cards/grade-badge';
 import { EmptyState } from '@/components/kit/empty-state';
-import { Field, NativeSelect, Textarea } from '@/components/kit/field';
+import { Field, SelectField, Textarea } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { locationIcons } from '@/components/organize/location-icons';
 import { Button } from '@/components/ui/button';
@@ -181,19 +181,11 @@ export default function LocationShow({
                                 </Field>
                                 <div className="grid grid-cols-2 gap-3">
                                     <Field label="Type" error={errors.type}>
-                                        <NativeSelect
+                                        <SelectField
                                             name="type"
                                             defaultValue={location.type}
-                                        >
-                                            {types.map((type) => (
-                                                <option
-                                                    key={type.value}
-                                                    value={type.value}
-                                                >
-                                                    {type.label}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
+                                            options={types}
+                                        />
                                     </Field>
                                     <Field
                                         label="Label code"
@@ -206,27 +198,28 @@ export default function LocationShow({
                                     </Field>
                                 </div>
                                 <Field label="Inside" error={errors.parent_id}>
-                                    <NativeSelect
+                                    <SelectField
                                         name="parent_id"
-                                        defaultValue={location.parent_id ?? ''}
-                                    >
-                                        <option value="">
-                                            Nothing (top level)
-                                        </option>
-                                        {allLocations
-                                            .filter(
-                                                (option) =>
-                                                    option.id !== location.id,
-                                            )
-                                            .map((option) => (
-                                                <option
-                                                    key={option.id}
-                                                    value={option.id}
-                                                >
-                                                    {option.path}
-                                                </option>
-                                            ))}
-                                    </NativeSelect>
+                                        defaultValue={String(
+                                            location.parent_id ?? '',
+                                        )}
+                                        options={[
+                                            {
+                                                value: '',
+                                                label: 'Nothing (top level)',
+                                            },
+                                            ...allLocations
+                                                .filter(
+                                                    (option) =>
+                                                        option.id !==
+                                                        location.id,
+                                                )
+                                                .map((option) => ({
+                                                    value: String(option.id),
+                                                    label: option.path,
+                                                })),
+                                        ]}
+                                    />
                                 </Field>
                                 <Field label="Notes" error={errors.notes}>
                                     <Textarea

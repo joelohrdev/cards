@@ -2,7 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { Archive } from 'lucide-react';
 import { locationIcons } from '@/components/organize/location-icons';
 import { EmptyState } from '@/components/kit/empty-state';
-import { Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
@@ -99,19 +99,11 @@ export default function LocationsIndex({
                                 </Field>
                                 <div className="grid grid-cols-2 gap-3">
                                     <Field label="Type" error={errors.type}>
-                                        <NativeSelect
+                                        <SelectField
                                             name="type"
                                             defaultValue="box"
-                                        >
-                                            {types.map((type) => (
-                                                <option
-                                                    key={type.value}
-                                                    value={type.value}
-                                                >
-                                                    {type.label}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
+                                            options={types}
+                                        />
                                     </Field>
                                     <Field
                                         label="Label code"
@@ -122,22 +114,20 @@ export default function LocationsIndex({
                                     </Field>
                                 </div>
                                 <Field label="Inside" error={errors.parent_id}>
-                                    <NativeSelect
+                                    <SelectField
                                         name="parent_id"
                                         defaultValue=""
-                                    >
-                                        <option value="">
-                                            Nothing (top level)
-                                        </option>
-                                        {tree.map((location) => (
-                                            <option
-                                                key={location.id}
-                                                value={location.id}
-                                            >
-                                                {location.path}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={[
+                                            {
+                                                value: '',
+                                                label: 'Nothing (top level)',
+                                            },
+                                            ...tree.map((location) => ({
+                                                value: String(location.id),
+                                                label: location.path,
+                                            })),
+                                        ]}
+                                    />
                                 </Field>
                                 <Button type="submit" disabled={processing}>
                                     Add storage

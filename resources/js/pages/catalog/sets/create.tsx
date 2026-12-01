@@ -1,6 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ChecklistHelp } from '@/components/catalog/checklist-help';
-import { Field, NativeSelect, Textarea } from '@/components/kit/field';
+import { Field, SelectField, Textarea } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
@@ -63,19 +63,11 @@ export default function SetsCreate({ sports }: { sports: Option[] }) {
                                     error={errors.sport}
                                     className="sm:col-span-2"
                                 >
-                                    <NativeSelect
+                                    <SelectField
                                         name="sport"
                                         defaultValue="baseball"
-                                    >
-                                        {sports.map((sport) => (
-                                            <option
-                                                key={sport.value}
-                                                value={sport.value}
-                                            >
-                                                {sport.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={sports}
+                                    />
                                 </Field>
                                 <Field
                                     label="Set name (optional)"

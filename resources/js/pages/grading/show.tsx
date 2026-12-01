@@ -7,12 +7,13 @@ import { StatusPill } from '@/components/grading/status-pill';
 import {
     Field,
     MoneyInput,
-    NativeSelect,
+    SelectField,
     Textarea,
 } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -224,14 +225,18 @@ function CarrierSelect({
     defaultValue: string | null;
 }) {
     return (
-        <NativeSelect id={id} name={id} defaultValue={defaultValue ?? ''}>
-            <option value="">—</option>
-            {carriers.map((carrier) => (
-                <option key={carrier.value} value={carrier.value}>
-                    {carrier.label}
-                </option>
-            ))}
-        </NativeSelect>
+        <SelectField
+            id={id}
+            name={id}
+            defaultValue={defaultValue ?? ''}
+            options={[
+                { value: '', label: '—' },
+                ...carriers.map((carrier) => ({
+                    value: carrier.value,
+                    label: carrier.label,
+                })),
+            ]}
+        />
     );
 }
 
@@ -272,20 +277,15 @@ function DetailsPanel({
                                 error={errors.status}
                                 hint="Once it’s sent, its cards show as “At grading”."
                             >
-                                <NativeSelect
+                                <SelectField
                                     id="status"
                                     name="status"
                                     defaultValue={submission.status}
-                                >
-                                    {statuses.map((status) => (
-                                        <option
-                                            key={status.value}
-                                            value={status.value}
-                                        >
-                                            {status.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={statuses.map((status) => ({
+                                        value: status.value,
+                                        label: status.label,
+                                    }))}
+                                />
                             </Field>
                         )}
                         <div className="grid grid-cols-2 gap-3">
@@ -294,20 +294,15 @@ function DetailsPanel({
                                 htmlFor="grader"
                                 error={errors.grader}
                             >
-                                <NativeSelect
+                                <SelectField
                                     id="grader"
                                     name="grader"
                                     defaultValue={submission.grader}
-                                >
-                                    {graders.map((grader) => (
-                                        <option
-                                            key={grader.value}
-                                            value={grader.value}
-                                        >
-                                            {grader.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={graders.map((grader) => ({
+                                        value: grader.value,
+                                        label: grader.label,
+                                    }))}
+                                />
                             </Field>
                             <Field
                                 label="Service level"
@@ -810,12 +805,11 @@ function ResultsPanel({
                             />
                         </Field>
                         <label className="flex items-start gap-2 text-sm">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 name="add_costs_to_basis"
                                 value="1"
                                 defaultChecked
-                                className="mt-0.5 size-4 accent-[var(--primary)]"
+                                className="mt-0.5"
                             />
                             <span>
                                 Add grading costs to each card’s purchase price

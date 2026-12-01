@@ -2,10 +2,11 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ImportSummary } from '@/components/data/types';
-import { Field, NativeSelect, controlClass } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { count } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import imports from '@/routes/imports';
@@ -190,17 +191,17 @@ export default function ImportMapping({
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <NativeSelect
+                                                <SelectField
                                                     id={`map-${field.key}`}
                                                     value={
                                                         column === null
                                                             ? ''
                                                             : String(column)
                                                     }
-                                                    onChange={(event) =>
+                                                    onValueChange={(value) =>
                                                         setColumn(
                                                             field.key,
-                                                            event.target.value,
+                                                            value,
                                                         )
                                                     }
                                                     aria-invalid={
@@ -210,24 +211,24 @@ export default function ImportMapping({
                                                         column === null &&
                                                             'text-muted-foreground',
                                                     )}
-                                                >
-                                                    <option value="">
-                                                        Not in my file
-                                                    </option>
-                                                    {headers.map(
-                                                        (header, index) => (
-                                                            <option
-                                                                key={index}
-                                                                value={index}
-                                                            >
-                                                                {columnLetter(
+                                                    options={[
+                                                        {
+                                                            value: '',
+                                                            label: 'Not in my file',
+                                                        },
+                                                        ...headers.map(
+                                                            (
+                                                                header,
+                                                                index,
+                                                            ) => ({
+                                                                value: String(
                                                                     index,
-                                                                )}{' '}
-                                                                · {header}
-                                                            </option>
+                                                                ),
+                                                                label: `${columnLetter(index)} · ${header}`,
+                                                            }),
                                                         ),
-                                                    )}
-                                                </NativeSelect>
+                                                    ]}
+                                                />
                                                 {error ? (
                                                     <p className="mt-1 text-sm text-destructive">
                                                         {error}
@@ -260,26 +261,20 @@ export default function ImportMapping({
                                 error={errors['defaults.sport']}
                                 hint="Used when a row has no sport, or your file has no sport column."
                             >
-                                <NativeSelect
+                                <SelectField
                                     id="default-sport"
                                     value={form.data.defaults.sport ?? ''}
-                                    onChange={(event) =>
+                                    onValueChange={(value) =>
                                         form.setData('defaults', {
                                             ...form.data.defaults,
-                                            sport: event.target.value || null,
+                                            sport: value || null,
                                         })
                                     }
-                                >
-                                    <option value="">Choose a sport</option>
-                                    {sports.map((sport) => (
-                                        <option
-                                            key={sport.value}
-                                            value={sport.value}
-                                        >
-                                            {sport.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Choose a sport' },
+                                        ...sports,
+                                    ]}
+                                />
                             </Field>
 
                             <Field
@@ -288,9 +283,8 @@ export default function ImportMapping({
                                 error={errors['defaults.tags']}
                                 hint={`Separate with commas. Every card also gets “${importTagName}”.`}
                             >
-                                <input
+                                <Input
                                     id="default-tags"
-                                    className={controlClass}
                                     value={tagsText}
                                     placeholder="e.g. Shoebox, To sort"
                                     onChange={(event) => {
@@ -312,34 +306,29 @@ export default function ImportMapping({
                                 error={errors['defaults.storage_location_id']}
                                 hint="Used when a row has no location of its own."
                             >
-                                <NativeSelect
+                                <SelectField
                                     id="default-location"
-                                    value={
+                                    value={String(
                                         form.data.defaults
-                                            .storage_location_id ?? ''
-                                    }
-                                    onChange={(event) =>
+                                            .storage_location_id ?? '',
+                                    )}
+                                    onValueChange={(value) =>
                                         form.setData('defaults', {
                                             ...form.data.defaults,
                                             storage_location_id:
-                                                event.target.value === ''
+                                                value === ''
                                                     ? null
-                                                    : Number(
-                                                          event.target.value,
-                                                      ),
+                                                    : Number(value),
                                         })
                                     }
-                                >
-                                    <option value="">None</option>
-                                    {locations.map((location) => (
-                                        <option
-                                            key={location.id}
-                                            value={location.id}
-                                        >
-                                            {location.path}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'None' },
+                                        ...locations.map((location) => ({
+                                            value: String(location.id),
+                                            label: location.path,
+                                        })),
+                                    ]}
+                                />
                             </Field>
                         </div>
                     </Panel>

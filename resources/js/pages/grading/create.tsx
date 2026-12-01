@@ -2,7 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import {
     Field,
     MoneyInput,
-    NativeSelect,
+    SelectField,
     Textarea,
 } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
@@ -43,21 +43,15 @@ export default function GradingCreate({ graders }: { graders: Option[] }) {
                                 htmlFor="grader"
                                 error={errors.grader}
                             >
-                                <NativeSelect
+                                <SelectField
                                     id="grader"
                                     name="grader"
                                     defaultValue="PSA"
-                                    required
-                                >
-                                    {graders.map((grader) => (
-                                        <option
-                                            key={grader.value}
-                                            value={grader.value}
-                                        >
-                                            {grader.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={graders.map((grader) => ({
+                                        value: grader.value,
+                                        label: grader.label,
+                                    }))}
+                                />
                             </Field>
                             <Field
                                 label="Service level"

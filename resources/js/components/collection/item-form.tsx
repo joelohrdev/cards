@@ -28,7 +28,7 @@ import { IdentifyFromPhoto } from '@/components/identify/identify-from-photo';
 import {
     Field,
     MoneyInput,
-    NativeSelect,
+    SelectField,
     Textarea,
 } from '@/components/kit/field';
 import { Panel } from '@/components/kit/panel';
@@ -571,28 +571,23 @@ export function ItemForm({
                                     />
                                 </div>
                             ) : (
-                                <NativeSelect
+                                <SelectField
                                     value={data.parallel_id}
-                                    onChange={(event) =>
-                                        setData(
-                                            'parallel_id',
-                                            event.target.value,
-                                        )
+                                    onValueChange={(parallelId) =>
+                                        setData('parallel_id', parallelId)
                                     }
-                                >
-                                    <option value="">Base card</option>
-                                    {parallels.map((parallel) => (
-                                        <option
-                                            key={parallel.id}
-                                            value={parallel.id}
-                                        >
-                                            {parallel.name}
-                                            {parallel.print_run
-                                                ? ` /${parallel.print_run}`
-                                                : ''}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Base card' },
+                                        ...parallels.map((parallel) => ({
+                                            value: String(parallel.id),
+                                            label: `${parallel.name}${
+                                                parallel.print_run
+                                                    ? ` /${parallel.print_run}`
+                                                    : ''
+                                            }`,
+                                        })),
+                                    ]}
+                                />
                             )}
                             <button
                                 type="button"
@@ -646,21 +641,16 @@ export function ItemForm({
                     {data.is_graded ? (
                         <div className="grid gap-4 sm:grid-cols-3">
                             <Field label="Grader" error={errors.grader}>
-                                <NativeSelect
+                                <SelectField
                                     value={data.grader}
-                                    onChange={(event) =>
-                                        setData('grader', event.target.value)
+                                    onValueChange={(grader) =>
+                                        setData('grader', grader)
                                     }
-                                >
-                                    {options.graders.map((grader) => (
-                                        <option
-                                            key={grader.value}
-                                            value={grader.value}
-                                        >
-                                            {grader.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={options.graders.map((grader) => ({
+                                        value: grader.value,
+                                        label: grader.label,
+                                    }))}
+                                />
                             </Field>
                             <Field label="Grade" error={errors.grade}>
                                 <Input
@@ -834,25 +824,19 @@ export function ItemForm({
                                     : undefined
                             }
                         >
-                            <NativeSelect
+                            <SelectField
                                 value={data.storage_location_id}
-                                onChange={(event) =>
-                                    setData(
-                                        'storage_location_id',
-                                        event.target.value,
-                                    )
+                                onValueChange={(locationId) =>
+                                    setData('storage_location_id', locationId)
                                 }
-                            >
-                                <option value="">Not placed yet</option>
-                                {options.locations.map((location) => (
-                                    <option
-                                        key={location.id}
-                                        value={location.id}
-                                    >
-                                        {location.path}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                options={[
+                                    { value: '', label: 'Not placed yet' },
+                                    ...options.locations.map((location) => ({
+                                        value: String(location.id),
+                                        label: location.path,
+                                    })),
+                                ]}
+                            />
                         </Field>
                         <Field
                             label="Slot / page / row"
@@ -918,19 +902,17 @@ export function ItemForm({
 
                 {editing ? (
                     <Panel title="Status">
-                        <NativeSelect
+                        <SelectField
                             value={data.status}
-                            onChange={(event) =>
-                                setData('status', event.target.value)
+                            onValueChange={(status) =>
+                                setData('status', status)
                             }
                             aria-label="Status"
-                        >
-                            {options.statuses.map((status) => (
-                                <option key={status.value} value={status.value}>
-                                    {status.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
+                            options={options.statuses.map((status) => ({
+                                value: status.value,
+                                label: status.label,
+                            }))}
+                        />
                     </Panel>
                 ) : (
                     <Panel title="How many copies?">

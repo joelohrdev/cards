@@ -3,7 +3,7 @@ import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -97,20 +97,12 @@ export default function Users({ members, invitations, roles }: Props) {
                                 <Label htmlFor="role" className="sr-only">
                                     Role
                                 </Label>
-                                <NativeSelect
+                                <SelectField
                                     id="role"
                                     name="role"
                                     defaultValue="member"
-                                >
-                                    {roles.map((role) => (
-                                        <option
-                                            key={role.value}
-                                            value={role.value}
-                                        >
-                                            {role.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={roles}
+                                />
                             </div>
                             <Button type="submit" disabled={processing}>
                                 Send invite
@@ -197,26 +189,15 @@ export default function Users({ members, invitations, roles }: Props) {
                                 </span>
                             ) : (
                                 <>
-                                    <NativeSelect
+                                    <SelectField
                                         aria-label={`Role for ${member.name}`}
                                         value={member.role}
-                                        onChange={(event) =>
-                                            changeRole(
-                                                member,
-                                                event.target.value,
-                                            )
+                                        onValueChange={(value) =>
+                                            changeRole(member, value)
                                         }
                                         className="w-32"
-                                    >
-                                        {roles.map((role) => (
-                                            <option
-                                                key={role.value}
-                                                value={role.value}
-                                            >
-                                                {role.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={roles}
+                                    />
                                     <Button
                                         variant="ghost"
                                         size="sm"

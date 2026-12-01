@@ -4,7 +4,7 @@ import { useState } from 'react';
 import {
     Field,
     MoneyInput,
-    NativeSelect,
+    SelectField,
     Textarea,
 } from '@/components/kit/field';
 import { Button } from '@/components/ui/button';
@@ -145,20 +145,17 @@ export function SaleAction({
                                     htmlFor="platform"
                                     error={errors.platform}
                                 >
-                                    <NativeSelect
+                                    <SelectField
                                         id="platform"
                                         name="platform"
                                         defaultValue="ebay"
-                                    >
-                                        {options.platforms.map((platform) => (
-                                            <option
-                                                key={platform.value}
-                                                value={platform.value}
-                                            >
-                                                {platform.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={options.platforms.map(
+                                            (platform) => ({
+                                                value: platform.value,
+                                                label: platform.label,
+                                            }),
+                                        )}
+                                    />
                                 </Field>
                                 <Field
                                     label="Buyer"

@@ -1,4 +1,4 @@
-import { Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { SuggestInput } from '@/components/kit/suggest-input';
 import { Input } from '@/components/ui/input';
 import { count } from '@/lib/format';
@@ -117,33 +117,31 @@ export function GradingPlanFields({
                             error={errors['grading.submission_id']}
                             className="sm:col-span-2"
                         >
-                            <NativeSelect
+                            <SelectField
                                 value={plan.submission_id}
-                                onChange={(event) =>
-                                    update({
-                                        submission_id: event.target.value,
-                                    })
+                                onValueChange={(submissionId) =>
+                                    update({ submission_id: submissionId })
                                 }
-                            >
-                                <option value="">Start a new submission</option>
-                                {matching.map((submission) => (
-                                    <option
-                                        key={submission.id}
-                                        value={String(submission.id)}
-                                    >
-                                        {[
+                                options={[
+                                    {
+                                        value: '',
+                                        label: 'Start a new submission',
+                                    },
+                                    ...matching.map((submission) => ({
+                                        value: String(submission.id),
+                                        label: `${[
                                             submission.grader,
                                             submission.service_level,
                                             submission.reference &&
                                                 `#${submission.reference}`,
                                         ]
                                             .filter(Boolean)
-                                            .join(' · ')}{' '}
-                                        ({submission.status_label},{' '}
-                                        {count(submission.items_count, 'card')})
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                            .join(
+                                                ' · ',
+                                            )} (${submission.status_label}, ${count(submission.items_count, 'card')})`,
+                                    })),
+                                ]}
+                            />
                         </Field>
                     )}
 
@@ -153,21 +151,16 @@ export function GradingPlanFields({
                                 label="Grading company"
                                 error={errors['grading.grader']}
                             >
-                                <NativeSelect
+                                <SelectField
                                     value={plan.grader}
-                                    onChange={(event) =>
-                                        update({ grader: event.target.value })
+                                    onValueChange={(grader) =>
+                                        update({ grader })
                                     }
-                                >
-                                    {graders.map((grader) => (
-                                        <option
-                                            key={grader.value}
-                                            value={grader.value}
-                                        >
-                                            {grader.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={graders.map((grader) => ({
+                                        value: grader.value,
+                                        label: grader.label,
+                                    }))}
+                                />
                             </Field>
                             <Field
                                 label="Service level"
@@ -191,21 +184,16 @@ export function GradingPlanFields({
                                 label="Status"
                                 error={errors['grading.status']}
                             >
-                                <NativeSelect
+                                <SelectField
                                     value={plan.status}
-                                    onChange={(event) =>
-                                        update({ status: event.target.value })
+                                    onValueChange={(status) =>
+                                        update({ status })
                                     }
-                                >
-                                    {statuses.map((status) => (
-                                        <option
-                                            key={status.value}
-                                            value={status.value}
-                                        >
-                                            {status.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={statuses.map((status) => ({
+                                        value: status.value,
+                                        label: status.label,
+                                    }))}
+                                />
                             </Field>
                             <Field
                                 label="Sent on"

@@ -5,7 +5,7 @@ import { CardArt } from '@/components/cards/card-art';
 import { CardFlags } from '@/components/cards/card-flags';
 import { GradeBadge } from '@/components/cards/grade-badge';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { Pagination } from '@/components/kit/pagination';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { compactMoney, count, money, shortDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CollectionItem, Option, Paginated } from '@/types';
@@ -161,14 +162,14 @@ export default function Showcase({
                     >
                         <div className="relative flex-1">
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <input
+                            <Input
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Search players, sets, teams, years"
-                                className="h-10 w-full rounded-lg border border-input bg-card pr-3 pl-9 shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                                className="h-10 rounded-lg pl-9"
                                 aria-label="Search these cards"
                             />
                         </div>
@@ -191,20 +192,13 @@ export default function Showcase({
                         <span className="text-sm text-muted-foreground tabular">
                             {count(items.total, 'card')}
                         </span>
-                        <NativeSelect
+                        <SelectField
                             value={sort}
-                            onChange={(event) =>
-                                visit(query, event.target.value)
-                            }
-                            className="h-10 w-auto"
+                            onValueChange={(value) => visit(query, value)}
+                            className="w-auto data-[size=default]:h-10"
                             aria-label="Sort"
-                        >
-                            {sorts.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
+                            options={sorts}
+                        />
                     </div>
                 </div>
 

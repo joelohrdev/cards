@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Pagination } from '@/components/kit/pagination';
 import { Button } from '@/components/ui/button';
@@ -89,45 +89,40 @@ export default function SalesIndex({
                 title="Sales"
                 actions={
                     <>
-                        <NativeSelect
+                        <SelectField
                             aria-label="Year"
                             className="w-32"
-                            value={filters.year ?? ''}
-                            onChange={(event) =>
+                            value={filters.year ? String(filters.year) : ''}
+                            onValueChange={(value) =>
                                 filter({
-                                    year: event.target.value
-                                        ? Number(event.target.value)
-                                        : undefined,
+                                    year: value ? Number(value) : undefined,
                                 })
                             }
-                        >
-                            <option value="">All years</option>
-                            {years.map((year) => (
-                                <option key={year} value={year}>
-                                    {year}
-                                </option>
-                            ))}
-                        </NativeSelect>
-                        <NativeSelect
+                            options={[
+                                { value: '', label: 'All years' },
+                                ...years.map((year) => ({
+                                    value: String(year),
+                                    label: year,
+                                })),
+                            ]}
+                        />
+                        <SelectField
                             aria-label="Platform"
                             className="w-44"
                             value={filters.platform ?? ''}
-                            onChange={(event) =>
+                            onValueChange={(value) =>
                                 filter({
-                                    platform: event.target.value || undefined,
+                                    platform: value || undefined,
                                 })
                             }
-                        >
-                            <option value="">All platforms</option>
-                            {platforms.map((platform) => (
-                                <option
-                                    key={platform.value}
-                                    value={platform.value}
-                                >
-                                    {platform.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
+                            options={[
+                                { value: '', label: 'All platforms' },
+                                ...platforms.map((platform) => ({
+                                    value: platform.value,
+                                    label: platform.label,
+                                })),
+                            ]}
+                        />
                         <Button asChild variant="outline">
                             <a href={sales.export.url({ query })} download>
                                 <Download /> Export CSV

@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { count } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import tidyNames from '@/routes/tidy-names';
@@ -106,8 +107,12 @@ function GroupCard({ group }: { group: DuplicateGroup }) {
 
     return (
         <div className="rounded-lg border">
-            <fieldset className="divide-y">
-                <legend className="sr-only">Spelling to keep</legend>
+            <RadioGroup
+                className="gap-0 divide-y"
+                aria-label="Spelling to keep"
+                value={keep}
+                onValueChange={setKeep}
+            >
                 {group.records.map((record) => (
                     <label
                         key={record.id}
@@ -116,13 +121,7 @@ function GroupCard({ group }: { group: DuplicateGroup }) {
                             record.id === keep && 'bg-primary/5',
                         )}
                     >
-                        <input
-                            type="radio"
-                            name={`${group.type}:${group.signature}`}
-                            checked={record.id === keep}
-                            onChange={() => setKeep(record.id)}
-                            className="size-4 accent-[var(--primary)]"
-                        />
+                        <RadioGroupItem value={record.id} />
                         <span className="min-w-0 flex-1">
                             <span className="block font-medium break-words">
                                 {record.name}
@@ -138,7 +137,7 @@ function GroupCard({ group }: { group: DuplicateGroup }) {
                         </span>
                     </label>
                 ))}
-            </fieldset>
+            </RadioGroup>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-4 py-2.5">
                 <p className="text-xs text-muted-foreground">
                     {MERGE_NOTES[group.type] ??

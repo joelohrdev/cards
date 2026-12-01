@@ -2,9 +2,10 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { CardFlags } from '@/components/cards/card-flags';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { dollarsInput, money } from '@/lib/format';
 import collection from '@/routes/collection';
 import sets from '@/routes/sets';
@@ -86,29 +87,24 @@ export default function WantList({ entries }: { entries: Entry[] }) {
                                     {entry.parallel && ` · ${entry.parallel}`}
                                 </p>
                             </div>
-                            <NativeSelect
-                                value={entry.priority}
-                                onChange={(event) =>
+                            <SelectField
+                                value={String(entry.priority)}
+                                onValueChange={(value) =>
                                     update(entry, {
-                                        priority: Number(event.target.value),
+                                        priority: Number(value),
                                     })
                                 }
                                 aria-label="Priority"
-                            >
-                                {priorities.map((priority) => (
-                                    <option
-                                        key={priority.value}
-                                        value={priority.value}
-                                    >
-                                        {priority.label}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                options={priorities.map((priority) => ({
+                                    value: String(priority.value),
+                                    label: priority.label,
+                                }))}
+                            />
                             <label className="flex items-center gap-2 text-sm">
                                 <span className="text-muted-foreground">
                                     Max
                                 </span>
-                                <input
+                                <Input
                                     defaultValue={dollarsInput(entry.max_price)}
                                     onBlur={(event) =>
                                         event.target.value !==
@@ -119,7 +115,7 @@ export default function WantList({ entries }: { entries: Entry[] }) {
                                     }
                                     inputMode="decimal"
                                     placeholder={money(null)}
-                                    className="h-9 w-full rounded-md border border-input bg-card px-2 tabular"
+                                    className="px-2 tabular"
                                     aria-label="Maximum price"
                                 />
                             </label>

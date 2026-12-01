@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { TagChip } from '@/components/cards/tag-chip';
 import { CopyLinkButton } from '@/components/data/copy-link-button';
 import { EmptyState } from '@/components/kit/empty-state';
-import { Field, NativeSelect, Textarea } from '@/components/kit/field';
+import { Field, SelectField, Textarea } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -168,11 +169,11 @@ export default function ShareLinksIndex({ links, tags }: Props) {
                                         </Button>
                                     </div>
                                 </div>
-                                <input
+                                <Input
                                     readOnly
                                     value={link.url}
                                     onFocus={(event) => event.target.select()}
-                                    className="mt-3 w-full truncate rounded-md border bg-muted/50 px-3 py-1.5 font-mono text-xs text-muted-foreground"
+                                    className="mt-3 truncate bg-muted/50 font-mono text-xs text-muted-foreground md:text-xs"
                                     aria-label={`URL for ${link.title}`}
                                 />
                             </article>
@@ -322,18 +323,18 @@ function ShareLinkFields({
                 error={errors.tag_id}
                 hint="Only cards still in hand are shown. Pick a tag to show just those cards."
             >
-                <NativeSelect
+                <SelectField
                     id={`${prefix}-tag`}
                     name="tag_id"
-                    defaultValue={link?.tag?.id ?? ''}
-                >
-                    <option value="">Everything in hand</option>
-                    {tags.map((tag) => (
-                        <option key={tag.id} value={tag.id}>
-                            Only “{tag.name}”
-                        </option>
-                    ))}
-                </NativeSelect>
+                    defaultValue={String(link?.tag?.id ?? '')}
+                    options={[
+                        { value: '', label: 'Everything in hand' },
+                        ...tags.map((tag) => ({
+                            value: String(tag.id),
+                            label: `Only “${tag.name}”`,
+                        })),
+                    ]}
+                />
             </Field>
 
             <Field
@@ -351,12 +352,11 @@ function ShareLinkFields({
             </Field>
 
             <label className="flex items-start gap-3 rounded-md border p-3 text-sm">
-                <input
-                    type="checkbox"
+                <Checkbox
                     name="show_values"
                     value="1"
                     defaultChecked={link?.show_values ?? false}
-                    className="mt-0.5 size-4 accent-[var(--primary)]"
+                    className="mt-0.5"
                 />
                 <span>
                     <span className="font-medium">Show estimated values</span>

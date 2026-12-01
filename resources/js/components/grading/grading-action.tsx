@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Award } from 'lucide-react';
 import { useState } from 'react';
-import { Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { SuggestInput } from '@/components/kit/suggest-input';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,6 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
 import { useLookup } from '@/hooks/use-lookup';
 import { count, shortDate } from '@/lib/format';
@@ -120,13 +121,21 @@ export function GradingAction({
                             <Spinner /> Loading your submissions…
                         </p>
                     ) : (
-                        <fieldset className="grid gap-2">
-                            <legend className="sr-only">Submission</legend>
+                        <RadioGroup
+                            className="grid gap-2"
+                            aria-label="Submission"
+                            value={String(selected)}
+                            onValueChange={(value) =>
+                                setChoice(
+                                    value === 'new' ? 'new' : Number(value),
+                                )
+                            }
+                        >
                             {submissions.map((submission) => (
                                 <ChoiceRow
                                     key={submission.id}
+                                    value={String(submission.id)}
                                     checked={selected === submission.id}
-                                    onSelect={() => setChoice(submission.id)}
                                     title={[
                                         submission.grader,
                                         submission.service_level,
@@ -137,8 +146,8 @@ export function GradingAction({
                                 />
                             ))}
                             <ChoiceRow
+                                value="new"
                                 checked={selected === 'new'}
-                                onSelect={() => setChoice('new')}
                                 title="Start a new submission"
                                 detail={
                                     submissions.length === 0
@@ -149,22 +158,17 @@ export function GradingAction({
                             {selected === 'new' && (
                                 <div className="grid grid-cols-2 gap-3 rounded-md bg-muted/50 p-3">
                                     <Field label="Grader" htmlFor="new_grader">
-                                        <NativeSelect
+                                        <SelectField
                                             id="new_grader"
                                             value={grader}
-                                            onChange={(event) =>
-                                                setGrader(event.target.value)
-                                            }
-                                        >
-                                            {options.graders.map((option) => (
-                                                <option
-                                                    key={option.value}
-                                                    value={option.value}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
+                                            onValueChange={setGrader}
+                                            options={options.graders.map(
+                                                (option) => ({
+                                                    value: option.value,
+                                                    label: option.label,
+                                                }),
+                                            )}
+                                        />
                                     </Field>
                                     <Field
                                         label="Service level"
@@ -180,7 +184,7 @@ export function GradingAction({
                                     </Field>
                                 </div>
                             )}
-                        </fieldset>
+                        </RadioGroup>
                     )}
 
                     {error && (
@@ -210,13 +214,13 @@ export function GradingAction({
 }
 
 function ChoiceRow({
+    value,
     checked,
-    onSelect,
     title,
     detail,
 }: {
+    value: string;
     checked: boolean;
-    onSelect: () => void;
     title: string;
     detail?: string;
 }) {
@@ -227,12 +231,7 @@ function ChoiceRow({
                 checked ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
             )}
         >
-            <input
-                type="radio"
-                checked={checked}
-                onChange={onSelect}
-                className="mt-0.5 size-4 accent-[var(--primary)]"
-            />
+            <RadioGroupItem value={value} className="mt-0.5" />
             <span>
                 <span className="block font-medium">{title}</span>
                 {detail && (

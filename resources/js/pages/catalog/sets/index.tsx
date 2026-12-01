@@ -2,10 +2,12 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Pagination } from '@/components/kit/pagination';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { percent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import sets from '@/routes/sets';
@@ -64,40 +66,32 @@ export default function SetsIndex({
                     }}
                 >
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <input
+                    <Input
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="1987 topps, prizm, upper deck…"
-                        className="h-10 w-full rounded-md border border-input bg-card pr-3 pl-9 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                        className="h-10 pl-9"
                         aria-label="Search sets"
                     />
                 </form>
-                <NativeSelect
+                <SelectField
                     value={sport ?? ''}
-                    onChange={(event) =>
-                        visit({ sport: event.target.value || undefined })
+                    onValueChange={(value) =>
+                        visit({ sport: value || undefined })
                     }
-                    className="h-10 w-auto"
+                    className="w-auto data-[size=default]:h-10"
                     aria-label="Sport"
-                >
-                    <option value="">All sports</option>
-                    {sports.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </NativeSelect>
+                    options={[{ value: '', label: 'All sports' }, ...sports]}
+                />
                 <label className="flex items-center gap-2 text-sm">
-                    <input
-                        type="checkbox"
+                    <Checkbox
                         checked={mine}
-                        onChange={(event) =>
+                        onCheckedChange={(checked) =>
                             visit({
-                                mine: event.target.checked ? 1 : undefined,
+                                mine: checked === true ? 1 : undefined,
                             })
                         }
-                        className="size-4 accent-[var(--primary)]"
                     />
                     Only sets I own cards from
                 </label>

@@ -6,7 +6,7 @@ import type {
     PickedSet,
 } from '@/components/collection/card-picker';
 import { TagInput } from '@/components/collection/tag-input';
-import { controlClass, Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { SuggestInput } from '@/components/kit/suggest-input';
 import { Panel } from '@/components/kit/panel';
@@ -250,22 +250,19 @@ export default function QuickAdd({ options }: { options: FormOptions }) {
                     <Panel title="Applies to every card">
                         <div className="grid gap-4">
                             <Field label="Storage">
-                                <NativeSelect
+                                <SelectField
                                     value={locationId}
-                                    onChange={(event) =>
-                                        setLocationId(event.target.value)
-                                    }
-                                >
-                                    <option value="">Not placed yet</option>
-                                    {options.locations.map((location) => (
-                                        <option
-                                            key={location.id}
-                                            value={location.id}
-                                        >
-                                            {location.path}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    onValueChange={setLocationId}
+                                    options={[
+                                        { value: '', label: 'Not placed yet' },
+                                        ...options.locations.map(
+                                            (location) => ({
+                                                value: String(location.id),
+                                                label: location.path,
+                                            }),
+                                        ),
+                                    ]}
+                                />
                             </Field>
                             <Field label="Tags" htmlFor="quick-tags">
                                 <TagInput
@@ -352,7 +349,7 @@ export default function QuickAdd({ options }: { options: FormOptions }) {
                                         onKeyDown={onEntryKeyDown}
                                     >
                                         <td className="px-2 py-2">
-                                            <input
+                                            <Input
                                                 ref={numberInput}
                                                 value={draft.number}
                                                 onChange={(event) =>
@@ -363,10 +360,7 @@ export default function QuickAdd({ options }: { options: FormOptions }) {
                                                     })
                                                 }
                                                 placeholder="#"
-                                                className={cn(
-                                                    controlClass,
-                                                    'font-display text-base font-semibold',
-                                                )}
+                                                className="font-display text-base font-semibold"
                                                 aria-label="Card number"
                                             />
                                         </td>
@@ -392,7 +386,6 @@ export default function QuickAdd({ options }: { options: FormOptions }) {
                                                         ? 'Not in checklist. Type the name'
                                                         : 'Fills from the checklist'
                                                 }
-                                                className={controlClass}
                                                 aria-label="Card name"
                                             />
                                         </td>
@@ -458,105 +451,100 @@ function RowFields({
     return (
         <>
             <td className="px-2 py-2">
-                <NativeSelect
+                <SelectField
                     value={row.parallel_id}
-                    onChange={(event) =>
-                        onChange({ parallel_id: event.target.value })
+                    onValueChange={(parallelId) =>
+                        onChange({ parallel_id: parallelId })
                     }
                     aria-label="Parallel"
-                >
-                    <option value="">Base</option>
-                    {set.parallels.map((parallel) => (
-                        <option key={parallel.id} value={parallel.id}>
-                            {parallel.name}
-                        </option>
-                    ))}
-                </NativeSelect>
+                    options={[
+                        { value: '', label: 'Base' },
+                        ...set.parallels.map((parallel) => ({
+                            value: String(parallel.id),
+                            label: parallel.name,
+                        })),
+                    ]}
+                />
             </td>
             <td className="px-2 py-2">
                 <div className="flex gap-1">
-                    <NativeSelect
+                    <SelectField
                         value={
                             row.grader
                                 ? `grader:${row.grader}`
                                 : row.raw_condition
                         }
-                        onChange={(event) =>
-                            event.target.value.startsWith('grader:')
-                                ? onChange({
-                                      grader: event.target.value.slice(7),
-                                  })
+                        onValueChange={(condition) =>
+                            condition.startsWith('grader:')
+                                ? onChange({ grader: condition.slice(7) })
                                 : onChange({
                                       grader: '',
-                                      raw_condition: event.target.value,
+                                      raw_condition: condition,
                                   })
                         }
                         aria-label="Condition"
-                    >
-                        <optgroup label="Raw">
-                            {options.conditions.map((condition) => (
-                                <option
-                                    key={condition.value}
-                                    value={condition.value}
-                                >
-                                    {condition.label}
-                                </option>
-                            ))}
-                        </optgroup>
-                        <optgroup label="Graded">
-                            {options.graders.map((grader) => (
-                                <option
-                                    key={grader.value}
-                                    value={`grader:${grader.value}`}
-                                >
-                                    {grader.label}
-                                </option>
-                            ))}
-                        </optgroup>
-                    </NativeSelect>
+                        options={[
+                            {
+                                label: 'Raw',
+                                options: options.conditions.map(
+                                    (condition) => ({
+                                        value: condition.value,
+                                        label: condition.label,
+                                    }),
+                                ),
+                            },
+                            {
+                                label: 'Graded',
+                                options: options.graders.map((grader) => ({
+                                    value: `grader:${grader.value}`,
+                                    label: grader.label,
+                                })),
+                            },
+                        ]}
+                    />
                     {row.grader && (
-                        <input
+                        <Input
                             value={row.grade}
                             onChange={(event) =>
                                 onChange({ grade: event.target.value })
                             }
                             placeholder="10"
-                            className={cn(controlClass, 'w-14')}
+                            className="w-14"
                             aria-label="Grade"
                         />
                     )}
                 </div>
             </td>
             <td className="px-2 py-2">
-                <input
+                <Input
                     value={row.purchase_price}
                     onChange={(event) =>
                         onChange({ purchase_price: event.target.value })
                     }
                     inputMode="decimal"
-                    className={cn(controlClass, 'tabular')}
+                    className="tabular"
                     aria-label="Price paid"
                 />
             </td>
             <td className="px-2 py-2">
-                <input
+                <Input
                     value={row.estimated_value}
                     onChange={(event) =>
                         onChange({ estimated_value: event.target.value })
                     }
                     inputMode="decimal"
-                    className={cn(controlClass, 'tabular')}
+                    className="tabular"
                     aria-label="Value"
                 />
             </td>
             <td className="px-2 py-2">
-                <input
+                <Input
                     value={row.quantity}
                     onChange={(event) =>
                         onChange({ quantity: event.target.value })
                     }
                     inputMode="numeric"
-                    className={cn(controlClass, 'tabular')}
+                    className="tabular"
                     aria-label="Quantity"
                 />
             </td>
@@ -582,23 +570,19 @@ function RowEditor({
     return (
         <tr className={cn(error && 'bg-destructive/5')}>
             <td className="px-2 py-2">
-                <input
+                <Input
                     value={row.number}
                     onChange={(event) =>
                         onChange({ number: event.target.value })
                     }
-                    className={cn(
-                        controlClass,
-                        'font-display text-base font-semibold',
-                    )}
+                    className="font-display text-base font-semibold"
                     aria-label="Card number"
                 />
             </td>
             <td className="px-2 py-2">
-                <input
+                <Input
                     value={row.name}
                     onChange={(event) => onChange({ name: event.target.value })}
-                    className={controlClass}
                     aria-label="Card name"
                 />
                 {error && (

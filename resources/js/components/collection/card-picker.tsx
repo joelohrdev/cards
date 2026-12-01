@@ -1,8 +1,9 @@
 import { ArrowLeft, PencilLine, Search } from 'lucide-react';
 import { useState } from 'react';
 import { CardFlags } from '@/components/cards/card-flags';
-import { Field, NativeSelect } from '@/components/kit/field';
+import { Field, SelectField } from '@/components/kit/field';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useLookup } from '@/hooks/use-lookup';
 import catalog from '@/routes/catalog';
@@ -302,24 +303,19 @@ export function CardPicker({
                                     label="Sport"
                                     error={errors['new_set.sport']}
                                 >
-                                    <NativeSelect
-                                        value={setDraft.sport}
-                                        onChange={(event) =>
+                                    <SelectField
+                                        value={setDraft.sport ?? ''}
+                                        onValueChange={(sport) =>
                                             onSetDraftChange({
                                                 ...setDraft,
-                                                sport: event.target.value,
+                                                sport,
                                             })
                                         }
-                                    >
-                                        {sports.map((sport) => (
-                                            <option
-                                                key={sport.value}
-                                                value={sport.value}
-                                            >
-                                                {sport.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={sports.map((sport) => ({
+                                            value: sport.value,
+                                            label: sport.label,
+                                        }))}
+                                    />
                                 </Field>
                             </div>
                         </div>
@@ -510,13 +506,11 @@ export function CardDetailsFields({
                         key={key}
                         className="flex items-center gap-1.5 text-sm"
                     >
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={draft[key]}
-                            onChange={(event) =>
-                                onChange({ [key]: event.target.checked })
+                            onCheckedChange={(checked) =>
+                                onChange({ [key]: checked === true })
                             }
-                            className="size-4 accent-[var(--primary)]"
                         />
                         {label}
                     </label>

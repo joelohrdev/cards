@@ -21,10 +21,11 @@ import type { GradingProgressData } from '@/components/grading/grading-progress'
 import { StatusPill } from '@/components/grading/status-pill';
 import { GradeBadge } from '@/components/cards/grade-badge';
 import { TagChip } from '@/components/cards/tag-chip';
-import { Field, MoneyInput, NativeSelect } from '@/components/kit/field';
+import { Field, MoneyInput, SelectField } from '@/components/kit/field';
 import { PageHeader } from '@/components/kit/page-header';
 import { Panel } from '@/components/kit/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -777,40 +778,34 @@ function CompsPanel({
                                 />
                             </Field>
                             <Field label="Parallel" className="sm:col-span-2">
-                                <NativeSelect
+                                <SelectField
                                     name="parallel_id"
                                     defaultValue={
                                         item.parallel
                                             ? String(item.parallel.id)
                                             : ''
                                     }
-                                >
-                                    <option value="">Base</option>
-                                    {parallels.map((parallel) => (
-                                        <option
-                                            key={parallel.id}
-                                            value={parallel.id}
-                                        >
-                                            {parallel.name}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Base' },
+                                        ...parallels.map((parallel) => ({
+                                            value: String(parallel.id),
+                                            label: parallel.name,
+                                        })),
+                                    ]}
+                                />
                             </Field>
                             <Field label="Grader" className="sm:col-span-1">
-                                <NativeSelect
+                                <SelectField
                                     name="grader"
                                     defaultValue={item.grader ?? ''}
-                                >
-                                    <option value="">Raw</option>
-                                    {options.graders.map((grader) => (
-                                        <option
-                                            key={grader.value}
-                                            value={grader.value}
-                                        >
-                                            {grader.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Raw' },
+                                        ...options.graders.map((grader) => ({
+                                            value: grader.value,
+                                            label: grader.label,
+                                        })),
+                                    ]}
+                                />
                             </Field>
                             <Field label="Grade" className="sm:col-span-1">
                                 <Input
@@ -830,12 +825,7 @@ function CompsPanel({
                                 />
                             </Field>
                             <label className="flex items-center gap-2 text-sm sm:col-span-4">
-                                <input
-                                    type="checkbox"
-                                    name="apply_to_item"
-                                    value="1"
-                                    className="size-4 accent-[var(--primary)]"
-                                />
+                                <Checkbox name="apply_to_item" value="1" />
                                 Also set this card’s value to this price
                             </label>
                             <Button

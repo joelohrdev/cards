@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { controlClass } from '@/components/kit/field';
+import { Input } from '@/components/ui/input';
 import { useLookup } from '@/hooks/use-lookup';
 import { cn } from '@/lib/utils';
 import { suggestions as suggestionsRoute } from '@/routes';
@@ -200,9 +200,12 @@ export function SuggestInput({
         onKeyDown?.(event);
     }
 
+    /** The bare input sits borderless inside a composite control, like the tag box. */
+    const Control = bare ? 'input' : Input;
+
     return (
         <div className={cn('relative', bare ? 'min-w-32 flex-1' : 'w-full')}>
-            <input
+            <Control
                 {...inputProps}
                 ref={input}
                 value={value}
@@ -238,7 +241,7 @@ export function SuggestInput({
                 }}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                    bare ? 'w-full bg-transparent outline-none' : controlClass,
+                    bare && 'w-full bg-transparent outline-none',
                     className,
                 )}
             />

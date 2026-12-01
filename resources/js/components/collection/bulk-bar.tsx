@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { SuggestInput } from '@/components/kit/suggest-input';
 import { Button } from '@/components/ui/button';
 import {
@@ -71,22 +71,23 @@ export function BulkBar({
                     {ids.length.toLocaleString()} selected
                 </span>
 
-                <NativeSelect
+                <SelectField
                     value={action}
-                    onChange={(event) => {
-                        setAction(event.target.value as Action | '');
+                    onValueChange={(next) => {
+                        setAction(next as Action | '');
                         setValue('');
                     }}
                     className="w-auto border-white/15 bg-rail-active text-rail-foreground"
                     aria-label="Bulk action"
-                >
-                    <option value="">Choose an action…</option>
-                    <option value="tag">Add tags</option>
-                    <option value="untag">Remove tags</option>
-                    <option value="move">Move to storage</option>
-                    <option value="status">Change status</option>
-                    <option value="value">Set value</option>
-                </NativeSelect>
+                    options={[
+                        { value: '', label: 'Choose an action…' },
+                        { value: 'tag', label: 'Add tags' },
+                        { value: 'untag', label: 'Remove tags' },
+                        { value: 'move', label: 'Move to storage' },
+                        { value: 'status', label: 'Change status' },
+                        { value: 'value', label: 'Set value' },
+                    ]}
+                />
 
                 {(action === 'tag' || action === 'untag') && (
                     <div className="w-56">
@@ -102,35 +103,35 @@ export function BulkBar({
                 )}
 
                 {action === 'move' && (
-                    <NativeSelect
+                    <SelectField
                         value={value}
-                        onChange={(event) => setValue(event.target.value)}
+                        onValueChange={setValue}
                         className="w-56 border-white/15 bg-rail-active text-rail-foreground"
                         aria-label="Storage location"
-                    >
-                        <option value="">Not placed</option>
-                        {options.locations.map((location) => (
-                            <option key={location.id} value={location.id}>
-                                {location.path}
-                            </option>
-                        ))}
-                    </NativeSelect>
+                        options={[
+                            { value: '', label: 'Not placed' },
+                            ...options.locations.map((location) => ({
+                                value: String(location.id),
+                                label: location.path,
+                            })),
+                        ]}
+                    />
                 )}
 
                 {action === 'status' && (
-                    <NativeSelect
+                    <SelectField
                         value={value}
-                        onChange={(event) => setValue(event.target.value)}
+                        onValueChange={setValue}
                         className="w-44 border-white/15 bg-rail-active text-rail-foreground"
                         aria-label="Status"
-                    >
-                        <option value="">Choose…</option>
-                        {options.statuses.map((status) => (
-                            <option key={status.value} value={status.value}>
-                                {status.label}
-                            </option>
-                        ))}
-                    </NativeSelect>
+                        options={[
+                            { value: '', label: 'Choose…' },
+                            ...options.statuses.map((status) => ({
+                                value: status.value,
+                                label: status.label,
+                            })),
+                        ]}
+                    />
                 )}
 
                 {action === 'value' && (

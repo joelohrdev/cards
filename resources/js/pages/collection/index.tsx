@@ -20,9 +20,11 @@ import type {
     SportOption,
 } from '@/components/collection/filter-panel';
 import { EmptyState } from '@/components/kit/empty-state';
-import { NativeSelect } from '@/components/kit/field';
+import { SelectField } from '@/components/kit/field';
 import { Pagination } from '@/components/kit/pagination';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { groupCopies, copyGroupKey } from '@/lib/copies';
 import { compactMoney, money } from '@/lib/format';
@@ -185,12 +187,12 @@ export default function CollectionIndex({
                 >
                     <div className="relative flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <input
+                        <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search: griffey 1989 upper deck rc psa 9"
-                            className="h-11 w-full rounded-lg border border-input bg-card pr-3 pl-9 shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                            className="h-11 rounded-lg pl-9"
                             aria-label="Search the collection"
                         />
                     </div>
@@ -262,26 +264,24 @@ export default function CollectionIndex({
                         )}
 
                         <div className="ml-auto flex items-center gap-2">
-                            <NativeSelect
+                            <SelectField
                                 value={filters.sort ?? 'recent'}
-                                onChange={(event) =>
+                                onValueChange={(value) =>
                                     visit(search, {
                                         ...filters,
                                         sort:
-                                            event.target.value === 'recent'
+                                            value === 'recent'
                                                 ? undefined
-                                                : event.target.value,
+                                                : value,
                                     })
                                 }
                                 className="h-8 w-auto"
                                 aria-label="Sort"
-                            >
-                                {sorts.map((sort) => (
-                                    <option key={sort.value} value={sort.value}>
-                                        {sort.label}
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                options={sorts.map((sort) => ({
+                                    value: sort.value,
+                                    label: sort.label,
+                                }))}
+                            />
 
                             <div
                                 className="flex rounded-md border bg-card p-0.5"
@@ -468,11 +468,8 @@ function CollectionTable({
                             >
                                 {selecting && (
                                     <td className="px-3 py-2">
-                                        <input
-                                            type="checkbox"
-                                            readOnly
+                                        <Checkbox
                                             checked={isSelected}
-                                            className="size-4 accent-[var(--primary)]"
                                             aria-label={`Select ${item.card.name}`}
                                         />
                                     </td>
