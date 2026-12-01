@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { FormOptions, Option } from '@/types';
 
+export type SportOption = Option & { count: number };
+
 export type CollectionFilters = Partial<{
     sport: string;
     year_from: string;
@@ -72,11 +74,13 @@ export function FilterPanel({
     filters,
     options,
     sets,
+    sports,
     onChange,
 }: {
     filters: CollectionFilters;
     options: FormOptions;
     sets: Option[];
+    sports: SportOption[];
     onChange: (next: CollectionFilters) => void;
 }) {
     const set = (
@@ -150,9 +154,9 @@ export function FilterPanel({
                     aria-label="Sport"
                 >
                     <option value="">Any sport</option>
-                    {options.sports.map((sport) => (
+                    {sports.map((sport) => (
                         <option key={sport.value} value={sport.value}>
-                            {sport.label}
+                            {sport.label} ({sport.count.toLocaleString()})
                         </option>
                     ))}
                 </NativeSelect>

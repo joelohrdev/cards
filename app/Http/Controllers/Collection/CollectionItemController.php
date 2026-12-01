@@ -8,6 +8,8 @@ use App\Actions\Collection\StoreCardPhoto;
 use App\Actions\Grading\PlaceNewItemsInGrading;
 use App\Enums\GradingStatus;
 use App\Enums\ImageSide;
+use App\Enums\ItemStatus;
+use App\Enums\Sport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Collection\CollectionItemRequest;
 use App\Http\Resources\CardResource;
@@ -77,6 +79,18 @@ class CollectionItemController extends Controller
             ->get()
             ->map(fn (CardSet $set): array => ['value' => (string) $set->id, 'label' => $set->full_name]);
 
+        $sportCounts = CollectionItem::query()
+            ->join('cards', 'cards.id', '=', 'collection_items.card_id')
+            ->join('card_sets', 'card_sets.id', '=', 'cards.card_set_id')
+            ->whereIn('collection_items.status', ItemStatus::inHand())
+            ->groupBy('card_sets.sport')
+            ->pluck(DB::raw('count(*)'), 'card_sets.sport');
+
+        $ownedSports = collect(Sport::cases())
+            ->filter(fn (Sport $sport): bool => $sportCounts->has($sport->value))
+            ->map(fn (Sport $sport): array => ['value' => $sport->value, 'label' => $sport->label(), 'count' => (int) $sportCounts[$sport->value]])
+            ->values();
+
         return Inertia::render('collection/index', [
             'items' => $items,
             'query' => $query,
@@ -89,6 +103,7 @@ class CollectionItemController extends Controller
             ],
             'sorts' => collect(CollectionItemSearch::SORTS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
             'sets' => $ownedSets,
+            'sports' => $ownedSports,
             'options' => FormOptions::for(),
         ]);
     }

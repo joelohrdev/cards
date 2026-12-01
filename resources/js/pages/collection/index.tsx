@@ -15,7 +15,10 @@ import { GradeBadge } from '@/components/cards/grade-badge';
 import { TagChip } from '@/components/cards/tag-chip';
 import { BulkBar } from '@/components/collection/bulk-bar';
 import { FilterPanel } from '@/components/collection/filter-panel';
-import type { CollectionFilters } from '@/components/collection/filter-panel';
+import type {
+    CollectionFilters,
+    SportOption,
+} from '@/components/collection/filter-panel';
 import { EmptyState } from '@/components/kit/empty-state';
 import { NativeSelect } from '@/components/kit/field';
 import { Pagination } from '@/components/kit/pagination';
@@ -46,6 +49,7 @@ type Props = {
     totals: { count: number; value: number; cost: number };
     sorts: Option[];
     sets: Option[];
+    sports: SportOption[];
     options: FormOptions;
 };
 
@@ -74,6 +78,7 @@ export default function CollectionIndex({
     totals,
     sorts,
     sets,
+    sports,
     options,
 }: Props) {
     const [search, setSearch] = useState(query);
@@ -149,6 +154,7 @@ export default function CollectionIndex({
             filters={filters}
             options={options}
             sets={sets}
+            sports={sports}
             onChange={(next) => visit(search, next)}
         />
     );
@@ -196,7 +202,7 @@ export default function CollectionIndex({
 
             <div className="grid gap-6 xl:grid-cols-[15rem_1fr]">
                 <aside className="hidden xl:block">
-                    <div className="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto pr-1">
+                    <div className="sticky top-24 -m-1 max-h-[calc(100svh-7rem)] overflow-y-auto p-1">
                         {filterPanel}
                     </div>
                 </aside>

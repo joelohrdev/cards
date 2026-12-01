@@ -465,3 +465,20 @@ test('removing someone’s account keeps the cards they added', function () {
     expect($item->fresh())->not->toBeNull()
         ->and($item->fresh()->user_id)->toBeNull();
 });
+
+test('the sport filter lists only sports in the collection, with how many cards each has', function () {
+    $user = User::factory()->create();
+    $baseball = CardSet::factory()->create(['sport' => Sport::Baseball]);
+    $hockey = CardSet::factory()->create(['sport' => Sport::Hockey]);
+    CollectionItem::factory()->count(2)->for(Card::factory()->for($baseball))->create();
+    CollectionItem::factory()->for(Card::factory()->for($hockey))->create();
+    CollectionItem::factory()->for(Card::factory()->for(CardSet::factory()->create(['sport' => Sport::Golf])))->status(ItemStatus::Sold)->create();
+
+    $this->actingAs($user)
+        ->get(route('collection.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('sports', [
+                ['value' => 'baseball', 'label' => 'Baseball', 'count' => 2],
+                ['value' => 'hockey', 'label' => 'Hockey', 'count' => 1],
+            ]));
+});
