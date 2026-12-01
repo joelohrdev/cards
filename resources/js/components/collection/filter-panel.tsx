@@ -1,5 +1,5 @@
 import { tagDot } from '@/components/cards/tag-chip';
-import { SelectField } from '@/components/kit/field';
+import { ComboboxField, SelectField } from '@/components/kit/field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { FormOptions, Option } from '@/types';
@@ -153,7 +153,7 @@ export function FilterPanel({
                     onValueChange={(value) => set('sport', value)}
                     aria-label="Sport"
                     options={[
-                        { value: '', label: 'Any sport' },
+                        { value: '', label: 'All sports' },
                         ...sports.map((sport) => ({
                             value: sport.value,
                             label: `${sport.label} (${sport.count.toLocaleString()})`,
@@ -184,11 +184,12 @@ export function FilterPanel({
 
             {sets.length > 0 && (
                 <Section title="Set">
-                    <SelectField
+                    <ComboboxField
                         value={filters.set ?? ''}
                         onValueChange={(value) => set('set', value)}
                         aria-label="Set"
-                        options={[{ value: '', label: 'Any set' }, ...sets]}
+                        searchPlaceholder="Search sets…"
+                        options={[{ value: '', label: 'All sets' }, ...sets]}
                     />
                 </Section>
             )}
@@ -225,7 +226,7 @@ export function FilterPanel({
                     onValueChange={(value) => set('grader', value)}
                     aria-label="Grader"
                     options={[
-                        { value: '', label: 'Any grader' },
+                        { value: '', label: 'All graders' },
                         ...options.graders,
                     ]}
                 />
@@ -264,7 +265,7 @@ export function FilterPanel({
                     onValueChange={(value) => set('location', value)}
                     aria-label="Storage location"
                     options={[
-                        { value: '', label: 'Anywhere' },
+                        { value: '', label: 'All locations' },
                         { value: 'none', label: 'Not placed yet' },
                         ...options.locations.map((location) => ({
                             value: String(location.id),

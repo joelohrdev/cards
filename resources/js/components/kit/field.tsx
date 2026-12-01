@@ -1,6 +1,19 @@
+import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import {
+    Command,
+    CommandEmpty,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 import {
     Select,
     SelectContent,
@@ -181,6 +194,102 @@ export function SelectField({
                 />
             )}
         </>
+    );
+}
+
+/**
+ * A searchable select (shadcn Combobox) for lists too long to scroll. Every word typed must
+ * appear in an option's label, so "87 topps" finds "1987 Topps".
+ */
+export function ComboboxField({
+    options,
+    value,
+    onValueChange,
+    placeholder = 'Choose…',
+    searchPlaceholder = 'Search…',
+    emptyText = 'No matches.',
+    id,
+    className,
+    'aria-label': ariaLabel,
+}: {
+    options: Array<{ value: string; label: string }>;
+    value: string;
+    onValueChange: (value: string) => void;
+    placeholder?: string;
+    searchPlaceholder?: string;
+    emptyText?: string;
+    id?: string;
+    className?: string;
+    'aria-label'?: string;
+}) {
+    const [open, setOpen] = useState(false);
+    const selected = options.find((option) => option.value === value);
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <button
+                    type="button"
+                    id={id}
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-label={ariaLabel}
+                    className={cn(
+                        'flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-left text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        !selected && 'text-muted-foreground',
+                        className,
+                    )}
+                >
+                    <span className="truncate">
+                        {selected?.label ?? placeholder}
+                    </span>
+                    <ChevronDownIcon className="size-4 shrink-0 opacity-50" />
+                </button>
+            </PopoverTrigger>
+            <PopoverContent
+                align="start"
+                className="w-80 max-w-[calc(100vw-2rem)] min-w-(--radix-popover-trigger-width) p-0"
+            >
+                <Command
+                    filter={(_value, search, keywords) => {
+                        const label = (keywords ?? []).join(' ').toLowerCase();
+
+                        return search
+                            .toLowerCase()
+                            .split(/\s+/)
+                            .every((word) => label.includes(word))
+                            ? 1
+                            : 0;
+                    }}
+                >
+                    <CommandInput placeholder={searchPlaceholder} />
+                    <CommandList>
+                        <CommandEmpty>{emptyText}</CommandEmpty>
+                        {options.map((option) => (
+                            <CommandItem
+                                key={option.value}
+                                value={option.value || EMPTY_VALUE}
+                                keywords={[option.label]}
+                                onSelect={() => {
+                                    onValueChange(option.value);
+                                    setOpen(false);
+                                }}
+                            >
+                                <span className="flex-1">{option.label}</span>
+                                <CheckIcon
+                                    className={cn(
+                                        'size-4',
+                                        option.value === value
+                                            ? 'opacity-100'
+                                            : 'opacity-0',
+                                    )}
+                                />
+                            </CommandItem>
+                        ))}
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
     );
 }
 
