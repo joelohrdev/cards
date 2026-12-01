@@ -1,6 +1,12 @@
-import { NativeSelect } from '@/components/kit/field';
 import { tagDot } from '@/components/cards/tag-chip';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { FormOptions, Option } from '@/types';
 
@@ -41,6 +47,56 @@ function Section({
             <legend className="mb-2 text-sm font-semibold">{title}</legend>
             {children}
         </fieldset>
+    );
+}
+
+/**
+ * Radix Select can't hold an empty value, so "any" stands in for a cleared filter.
+ */
+const ANY = '__any';
+
+type FilterSelectItem = { value: string; label: string; depth?: number };
+
+function FilterSelect({
+    value,
+    onChange,
+    label,
+    anyLabel,
+    items,
+}: {
+    value: string | undefined;
+    onChange: (value: string) => void;
+    label: string;
+    anyLabel: string;
+    items: FilterSelectItem[];
+}) {
+    return (
+        <Select
+            value={value || ANY}
+            onValueChange={(next) => onChange(next === ANY ? '' : next)}
+        >
+            <SelectTrigger aria-label={label} className="w-full bg-card">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value={ANY}>{anyLabel}</SelectItem>
+                {items.map((item) => (
+                    <SelectItem
+                        key={item.value}
+                        value={item.value}
+                        style={
+                            item.depth
+                                ? {
+                                      paddingLeft: `${0.5 + item.depth * 0.75}rem`,
+                                  }
+                                : undefined
+                        }
+                    >
+                        {item.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
     );
 }
 
@@ -148,18 +204,16 @@ export function FilterPanel({
             </Section>
 
             <Section title="Sport">
-                <NativeSelect
-                    value={filters.sport ?? ''}
-                    onChange={(event) => set('sport', event.target.value)}
-                    aria-label="Sport"
-                >
-                    <option value="">Any sport</option>
-                    {sports.map((sport) => (
-                        <option key={sport.value} value={sport.value}>
-                            {sport.label} ({sport.count.toLocaleString()})
-                        </option>
-                    ))}
-                </NativeSelect>
+                <FilterSelect
+                    value={filters.sport}
+                    onChange={(value) => set('sport', value)}
+                    label="Sport"
+                    anyLabel="Any sport"
+                    items={sports.map((sport) => ({
+                        value: sport.value,
+                        label: `${sport.label} (${sport.count.toLocaleString()})`,
+                    }))}
+                />
             </Section>
 
             <Section title="Year">
@@ -184,18 +238,13 @@ export function FilterPanel({
 
             {sets.length > 0 && (
                 <Section title="Set">
-                    <NativeSelect
-                        value={filters.set ?? ''}
-                        onChange={(event) => set('set', event.target.value)}
-                        aria-label="Set"
-                    >
-                        <option value="">Any set</option>
-                        {sets.map((cardSet) => (
-                            <option key={cardSet.value} value={cardSet.value}>
-                                {cardSet.label}
-                            </option>
-                        ))}
-                    </NativeSelect>
+                    <FilterSelect
+                        value={filters.set}
+                        onChange={(value) => set('set', value)}
+                        label="Set"
+                        anyLabel="Any set"
+                        items={sets}
+                    />
                 </Section>
             )}
 
@@ -226,18 +275,13 @@ export function FilterPanel({
                         Raw
                     </ToggleChip>
                 </div>
-                <NativeSelect
-                    value={filters.grader ?? ''}
-                    onChange={(event) => set('grader', event.target.value)}
-                    aria-label="Grader"
-                >
-                    <option value="">Any grader</option>
-                    {options.graders.map((grader) => (
-                        <option key={grader.value} value={grader.value}>
-                            {grader.label}
-                        </option>
-                    ))}
-                </NativeSelect>
+                <FilterSelect
+                    value={filters.grader}
+                    onChange={(value) => set('grader', value)}
+                    label="Grader"
+                    anyLabel="Any grader"
+                    items={options.graders}
+                />
             </Section>
 
             {options.tags.length > 0 && (
@@ -268,20 +312,20 @@ export function FilterPanel({
             )}
 
             <Section title="Storage">
-                <NativeSelect
-                    value={filters.location ?? ''}
-                    onChange={(event) => set('location', event.target.value)}
-                    aria-label="Storage location"
-                >
-                    <option value="">Anywhere</option>
-                    <option value="none">Not placed yet</option>
-                    {options.locations.map((location) => (
-                        <option key={location.id} value={String(location.id)}>
-                            {'  '.repeat(location.depth)}
-                            {location.name}
-                        </option>
-                    ))}
-                </NativeSelect>
+                <FilterSelect
+                    value={filters.location}
+                    onChange={(value) => set('location', value)}
+                    label="Storage location"
+                    anyLabel="Anywhere"
+                    items={[
+                        { value: 'none', label: 'Not placed yet' },
+                        ...options.locations.map((location) => ({
+                            value: String(location.id),
+                            label: location.name,
+                            depth: location.depth,
+                        })),
+                    ]}
+                />
             </Section>
 
             <Section title="Value">
